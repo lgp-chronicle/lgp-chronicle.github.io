@@ -8,6 +8,30 @@ type WelcomePainting = {
 };
 
 export const welcomePaintings: Partial<Record<string, WelcomePainting>> = {
+  "bienvenida-2026-11-25-forever-eu-shelton-archer": {
+    art: "bienvenida-shelton",
+    title: "Por la puerta de las caballerizas",
+    action: "pasa junto a las caballerizas con la lanza en la mano y el zurrón al hombro.",
+    publishedAt: "2026-11-30T15:26:30Z",
+  },
+  "bienvenida-2026-11-27-forever-eu-miss-kittin": {
+    art: "bienvenida-miss",
+    title: "Una maleta a la luz del hogar",
+    action: "deja su maleta en el banco y se asoma al salón iluminado de La Ganga.",
+    publishedAt: "2026-11-30T15:26:30Z",
+  },
+  "bienvenida-2026-11-28-forever-eu-calvín-klein": {
+    art: "bienvenida-calvin",
+    title: "A cubierto en La Ganga",
+    action: "se levanta la capucha empapada. Desde el portal ya se ve el fuego del hogar.",
+    publishedAt: "2026-11-30T15:26:31Z",
+  },
+  "bienvenida-2026-11-29-forever-eu-yyumma-ttoro~forever-eu-fumar-nomata": {
+    art: "bienvenida-yyumma-fumar",
+    title: "Un baúl entre dos",
+    action: "suben juntos el baúl hasta el porche de la fortaleza.",
+    publishedAt: "2026-11-30T15:26:31Z",
+  },
   "bienvenida-2026-11-22-forever-eu-miyu-sacerpowah": {
     art: "bienvenida-miyu",
     title: "Un lugar para Miyu",
