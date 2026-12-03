@@ -8,6 +8,18 @@ type WelcomePainting = {
 };
 
 export const welcomePaintings: Partial<Record<string, WelcomePainting>> = {
+  "bienvenida-2026-12-03-forever-eu-juanca-vil": {
+    art: "bienvenida-juanca",
+    title: "Un brujo en el umbral",
+    action: "cruza el patio de La Ganga con la manta atada a la maleta y el sombrero bien calado.",
+    publishedAt: "2026-12-03T08:55:03Z",
+  },
+  "bienvenida-2026-11-13-forever-eu-laister-grandwell~forever-eu-maister-grandwell": {
+    art: "bienvenida-grandwell",
+    title: "Dos más para el desayuno",
+    action: "llegan a la casa de huéspedes justo cuando sale el pan. Las maletas pueden esperar.",
+    publishedAt: "2026-12-03T08:55:01Z",
+  },
   "bienvenida-2026-11-25-forever-eu-shelton-archer": {
     art: "bienvenida-shelton",
     title: "Por la puerta de las caballerizas",

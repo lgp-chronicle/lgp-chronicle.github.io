@@ -51,8 +51,7 @@
   position: relative;
   overflow: hidden;
 }
-.welcome-painting,
-.welcome-courtyard {
+.welcome-painting {
   display: block;
   position: relative;
   width: 100%;
@@ -73,45 +72,7 @@
 .arrival-art .welcome-painting[data-art="bienvenida-nightray"] img {
   object-position: 91% 46%;
 }
-.welcome-courtyard {
-  isolation: isolate;
-  background-size: cover;
-  background-position: center 60%;
-}
-.welcome-cast {
-  position: absolute;
-  inset: 3% 4% 0;
-  display: flex;
-  justify-content: center;
-  align-items: end;
-}
-.welcome-figure {
-  position: relative;
-  flex: 0 1 32%;
-  max-width: 45%;
-  overflow: hidden;
-}
-.welcome-figure .banner-art {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  width: 100%;
-  height: 100%;
-  --figure-center: 50%;
-}
-.welcome-figure img.banner-model {
-  max-width: none;
-  width: auto;
-  height: var(--model-height);
-  aspect-ratio: auto;
-}
-.welcome-figure .welcome-seal {
-  position: absolute;
-  width: 60%;
-  height: 60%;
-  inset: 20%;
-  object-fit: contain;
-}
+.arrival-caption:only-child { grid-column: 1 / -1; }
 .arrival-caption {
   min-width: 0;
   align-self: center;
@@ -196,17 +157,9 @@
     mask-image: linear-gradient(90deg, transparent, black 25%);
   }
 }
-.guildhall-welcome .welcome-cast {
-  inset: 4% 7% 1% 35%;
-}
-.gallery-thumbnail > .welcome-courtyard,
-.gallery-thumbnail > .welcome-painting,
-.welcome-original {
+.gallery-thumbnail > .welcome-painting {
   aspect-ratio: 3/1;
   height: auto;
-}
-.gallery-thumbnail .welcome-figure .banner-art img {
-  aspect-ratio: auto;
 }
 @media (max-width: 680px) {
   .guildhall:has(.welcome-painting) {
@@ -228,9 +181,6 @@
   .membership-news {
     grid-template-columns: minmax(0, 1fr);
     gap: 18px;
-  }
-  .guildhall-welcome .welcome-cast {
-    inset: 12% 0 17% 27%;
   }
   .arrival-art {
     min-height: 95px;

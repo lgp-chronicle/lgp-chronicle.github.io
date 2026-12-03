@@ -296,24 +296,18 @@ export function CoverGallery({
                   <X />
                 </Dialog.Close>
               </div>
-              {scene.party && !welcomePaintings[active] ? (
-                <div className="welcome-original">
-                  <WelcomeArt party={scene.party} large />
-                </div>
-              ) : (
-                <a
-                  href={original(active)}
-                  target="_blank"
-                  rel="noreferrer"
-                  aria-label={"Abrir a tamaño original: " + scene.title}
-                >
-                  <img
-                    className="gallery-original"
-                    src={original(active)}
-                    alt={scene.title}
-                  />
-                </a>
-              )}
+              <a
+                href={original(active)}
+                target="_blank"
+                rel="noreferrer"
+                aria-label={"Abrir a tamaño original: " + scene.title}
+              >
+                <img
+                  className="gallery-original"
+                  src={original(active)}
+                  alt={scene.title}
+                />
+              </a>
               <div className="gallery-viewer-footer">
                 <Dialog.Description>
                   {scene.date && (

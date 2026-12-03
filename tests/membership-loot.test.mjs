@@ -133,7 +133,11 @@ test("two distinct complete censuses confirm a departure, returning members and 
     assert.ok(coverCatalogue(data)[id], "readmission restores the member's illustrations");
     guild[2].data.armoryVerified = true;
     scan(all, "2026-11-19");
-    assert.equal(view()[2].welcomes.length, 1);
+    const newcomer = view()[2];
+    assert.equal(newcomer.welcomes.length, 1);
+    const unpainted = newcomer.welcomes[0].id;
+    assert.ok(welcomeParties(view()).some(p => p.id === unpainted));
+    assert.equal(coverCatalogue(view())[unpainted], undefined, "an arrival without a painting never becomes a cover");
   } finally {
     db.close();
   }

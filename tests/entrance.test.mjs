@@ -37,22 +37,27 @@ test("a character's gallery includes every appearance, including expeditions", (
     "emboscada",
     "humedales",
     "invocacion",
+    "luciernagas-en-la-azotea",
     "mapa",
     "paella",
     "reyerta",
   ]);
   assert.deepEqual(coversForMember(coverMemberId("Juninho Delbosque")).sort(), [
+    "campana-de-la-marea",
     "grifon",
     "juninho-madrugador",
     "paella",
     "pique",
     "santuario",
   ]);
+  assert.ok(coversForMember("forever-eu-juanca-vil").includes("cuenta-hasta-dos"));
   assert.deepEqual(coversForMember("forever-eu-alexion-grandwell").sort(), [
     "claustro",
+    "cuenta-hasta-dos",
     "emboscada",
     "halcon",
     "impostor",
+    "limpieza-arcana",
     "paella",
     "rastro",
   ]);

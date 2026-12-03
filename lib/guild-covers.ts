@@ -14,6 +14,14 @@ const november17Release = "2026-11-17T08:45:17Z";
 const november18Release = "2026-11-18T08:47:18Z";
 
 export const guildCovers = {
+  "cuenta-hasta-dos": {
+    title: "¿Los dos tú solo?",
+    cast: ["Juanca Vil", "Alexion Grandwell"],
+    castJoiner: " posa sobre los dos rivales de la Horda que acaba de tumbar en Feralas. ",
+    action: "frena en seco junto a su lobo. Al brujo ya no le cabe la sonrisa bajo el sombrero.",
+    date: "2026-12-03",
+    publishedAt: "2026-12-03T08:55:05Z",
+  },
   "acero-en-zulfarrak": {
     title: "Acero en Zul’Farrak",
     cast: ["Vincie Quickhands"],
@@ -455,16 +463,13 @@ export function coverCatalogue(members: Member[]): Record<string, CoverScene> {
   );
   for (const party of welcomeParties(members).filter(p => p.members.every(isCurrentMember))) {
     const painting = welcomePaintings[party.id];
+    if (!painting) continue;
     scenes[party.id] = {
-      title:
-        painting?.title ?? "Bienvenida de " + party.members.map(fullName).join(" · "),
+      title: painting.title,
       cast: party.members.map(fullName),
-      action:
-        painting?.action ?? (party.members.length === 1
-            ? "se incorpora a La Ganga."
-            : "se incorporan a La Ganga."),
+      action: painting.action,
       date: party.day,
-      publishedAt: painting?.publishedAt ?? party.members.flatMap(m => m.welcomes?.filter(w => w.id === party.id).map(w => w.joinedAt) ?? []).sort().at(-1),
+      publishedAt: painting.publishedAt,
       party,
     };
   }

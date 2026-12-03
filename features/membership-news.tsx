@@ -1,6 +1,7 @@
 import { color, type Activity, type Member } from "./types";
 import { fullName, MemberLink, memberHref } from "./member-portrait";
 import { isCurrentMember, welcomeParties } from "./membership";
+import { welcomePaintings } from "../lib/welcome-paintings";
 import { WelcomeArt } from "./welcome-art";
 import { siteHref } from "../lib/public-settings";
 import { archivePath, withGalleryScene } from "../lib/guild-navigation";
@@ -49,13 +50,15 @@ export function MembershipNews({
     .sort((a, b) => b.membership!.leftAt!.localeCompare(a.membership!.leftAt!));
   const arrivalCard = ({ party, current }: (typeof parties)[number]) => (
     <article className="arrival-card" key={party.id}>
-      <a
-        className="arrival-art"
-        href={siteHref(withGalleryScene(archivePath("gallery"), party.id))}
-        aria-label={"Ver portada de " + party.members.map(fullName).join(", ")}
-      >
-        <WelcomeArt party={party} />
-      </a>
+      {welcomePaintings[party.id] && (
+        <a
+          className="arrival-art"
+          href={siteHref(withGalleryScene(archivePath("gallery"), party.id))}
+          aria-label={"Ver portada de " + party.members.map(fullName).join(", ")}
+        >
+          <WelcomeArt party={party} />
+        </a>
+      )}
       <div className="arrival-caption">
         {party.illustratedOnly && <small>Bienvenida ilustrada</small>}
         <time dateTime={party.day}>
