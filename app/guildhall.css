@@ -1,3 +1,4 @@
+@import "./courtyard.css";
 @import "./guild-header.css";
 .guild-icon {
   display: inline-block;
@@ -5,9 +6,6 @@
   object-fit: contain;
   vertical-align: middle;
 }
-.courtyard-arrival{position:fixed;inset:0;z-index:100;pointer-events:none;background:#20150d;animation:arrive-from-courtyard .65s ease-out forwards}
-@keyframes arrive-from-courtyard{from{opacity:1}to{opacity:0}}
-@media(prefers-reduced-motion:reduce){.courtyard-arrival{display:none}}
 
 .archive,
 [data-story] {

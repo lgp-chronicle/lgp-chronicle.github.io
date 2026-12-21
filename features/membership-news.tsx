@@ -45,9 +45,6 @@ export function MembershipNews({
       ),
     }))
     .filter(({ current }) => current.length);
-  const departed = members
-    .filter((m) => m.membership?.leftAt && m.membership.leftAt >= since)
-    .sort((a, b) => b.membership!.leftAt!.localeCompare(a.membership!.leftAt!));
   const arrivalCard = ({ party, current }: (typeof parties)[number]) => (
     <article className="arrival-card" key={party.id}>
       {welcomePaintings[party.id] && (
@@ -107,34 +104,6 @@ export function MembershipNews({
         >
           Ver altas y bajas en El Heraldo →
         </a>
-      </section>
-      <section aria-labelledby="guild-departures" className="departure-list">
-        <header>
-          <h2 id="guild-departures">Últimas salidas</h2>
-          <small>Últimos 30 días</small>
-        </header>
-        {departed.length ? (
-          <ul>
-            {departed.slice(0, 3).map((m) => (
-              <li key={m.id}>
-                {nameLink(m)}{" "}
-                <time dateTime={m.membership!.leftAt}>
-                  {dateLabel.format(new Date(m.membership!.leftAt!))}
-                </time>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p>Sin salidas confirmadas en este periodo.</p>
-        )}
-        {departed.length > 3 && (
-          <a
-            className="membership-gallery"
-            href={siteHref(archivePath("movimientos"))}
-          >
-            Ver todas las salidas →
-          </a>
-        )}
       </section>
     </div>
   );

@@ -1,6 +1,6 @@
 .membership-news {
   display: grid;
-  grid-template-columns: minmax(0, 2fr) minmax(230px, 1fr);
+  grid-template-columns: minmax(0, 1fr);
   align-items: start;
   gap: clamp(16px, 3vw, 38px);
   margin: 24px 0 32px;
@@ -101,9 +101,6 @@
 .arrival-caption small {
   display: block;
 }
-.departure-list time {
-  margin-left: 8px;
-}
 .character-departure {
   padding-block: clamp(24px, 5vw, 64px);
 }
@@ -144,10 +141,6 @@
   height: auto;
 }
 @media (max-width: 680px) {
-  .membership-news {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 18px;
-  }
   .arrival-art {
     min-height: 95px;
   }

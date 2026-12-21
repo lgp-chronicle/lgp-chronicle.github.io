@@ -12,19 +12,18 @@ import { editionPlay, rivalId } from "./guild-stories";
 import { EditionPlay } from "./edition-play";
 import { isCurrentMember } from "./membership";
 
-const categories: Record<string, string> = {
-  all: "Todo",
-  trophy: "Trofeos",
-  overtake: "Posiciones",
-  level: "Niveles",
-  itemLevel: "Equipo",
-  honorableKills: "Honor",
-  battlefields: "Campos de batalla",
-  collections: "Colecciones",
-  logs: "Raids",
-  membership: "Altas y bajas",
-  other: "Otras noticias",
-};
+import {
+  categories,
+  categoryOf,
+  dailySummary,
+  frontPageStories,
+  groupNews,
+  inCategory,
+  primaryEvent,
+  membershipHeadline,
+  memberNews,
+  type Story,
+} from "./news-digest";
 const categoryIcons: Record<string, GuildIconName> = {
   all: "dispatch",
   trophy: "trophy",
@@ -38,28 +37,13 @@ const categoryIcons: Record<string, GuildIconName> = {
   membership: "tabard",
   other: "campfire",
 };
-const categoryOf = (e: Activity) =>
-  e.kind === "join" || e.kind === "leave" ? "membership" :
-  e.kind === "gain" && e.metric && categories[e.metric]
-    ? e.metric
-    : categories[e.kind]
-      ? e.kind
-      : "other";
-
-function storyCategories(event: Activity) {
-  const category = categoryOf(event);
-  if (category === "trophy") {
-    if (event.id.startsWith("trophy/bg-")) return [category, "battlefields"];
-    if (/^trophy\/(mounts|pets)-/.test(event.id)) return [category, "collections"];
-  }
-  return [category];
-}
-
 function NewsEntry({
   event: e,
   members,
+  storyKey,
 }: {
   event: Activity;
+  storyKey?: string;
   members: Member[];
 }) {
   const primary = members.find((m) => m.id === e.characterId);
@@ -71,9 +55,9 @@ function NewsEntry({
     .slice(1)
     .join(": ")
     .replace(/\. La clasificación tiene movimiento\.$/, ".");
-  const personal = primary && e.text.startsWith(primary.name + " ");
+
   return (
-    <article className="news-story" data-story={e.id}>
+    <article className="news-story" data-story={storyKey ?? e.id}>
       <div className="story-meta">
         <time dateTime={e.at}>
           {new Date(e.at).toLocaleTimeString("es-ES", {
@@ -86,7 +70,14 @@ function NewsEntry({
       </div>
       {e.kind === "trophy" ? (
         <div className="story-content trophy-news">
-          <a href={siteHref(archivePath("awards") + (e.id.startsWith("trophy/") ? "?trofeo=" + encodeURIComponent(e.id.slice(7)) : ""))}>
+          <a
+            href={siteHref(
+              archivePath("awards") +
+                (e.id.startsWith("trophy/")
+                  ? "?trofeo=" + encodeURIComponent(e.id.slice(7))
+                  : ""),
+            )}
+          >
             <GuildIcon name="trophy" size={23} /> {e.text}
           </a>
           <div>
@@ -132,64 +123,164 @@ function NewsEntry({
       ) : (
         <div className="story-content">
           {primary && <MemberLink member={primary} />}{" "}
-          <span>
-            {(personal
-              ? e.text.slice(primary.name.length + 1)
-              : e.text
-            ).replace(/\b1 niveles\b/g, "1 nivel")}
-          </span>
+          <span>{memberNews(e, primary)}</span>
         </div>
       )}
     </article>
   );
 }
-export function LatestHeadlines({ events, members }: { events: Activity[]; members: Member[] }) {
-  const latest: Activity[] = [];
-  const seen = new Set<string>();
-  // Lead with milestones in the current week, one headline per player.
-  const cutoff=Date.parse(events[0]?.at ?? "")-7*86400000;
-  const priority=events.filter(e=>Date.parse(e.at)>=cutoff&&(
-    ["join","trophy","logs","collections"].includes(e.kind)||
-    (e.metric==="level"&&/\b60\b/.test(e.text))));
-  for (const e of [...priority,...events]) {
-    if(latest.some(item=>item.characterId===e.characterId))continue;
-    const key = e.kind === "overtake" ? e.at + "/" + e.characterId : e.id;
-    if (seen.has(key)) continue;
-    seen.add(key);
-    latest.push(e);
-    if (latest.length === 3) break;
-  }
-  return <section className="latest-headlines" aria-labelledby="latest-title">
-    <header>
-      <h2 id="latest-title" className="paper-title">En la hermandad</h2>
-      <a href={siteHref(archivePath("news"))}>Leer El Heraldo →</a>
-    </header>
-    {latest.length ? <ul>{latest.map(e => {
-      const member = members.find(m => m.id === e.characterId);
-      const name = member && fullName(member);
-      const day = e.at.slice(0, 10);
-      let title = e.text;
-      let href = archivePath("news") + "?edicion=" + day;
-      if (e.kind === "overtake" && name) {
-        const rivals = events.filter(row => row.kind === "overtake" && row.characterId === e.characterId && row.at === e.at);
-        const rival = members.find(m => m.id === rivalId(e));
-        title = name + " adelanta a " + (rivals.length > 1 ? rivals.length + " compañeros" : rival ? fullName(rival) : "un compañero");
-      } else if (e.kind === "trophy" && e.id.startsWith("trophy/")) {
-        href = archivePath("awards") + "?trofeo=" + encodeURIComponent(e.id.slice(7));
-      } else if (categoryOf(e) === "membership") {
-        title = [name, e.text].filter(Boolean).join(" ");
-        href = archivePath("movimientos");
-      } else if (member && e.text.startsWith(member.name + " ")) {
-        title = name + e.text.slice(member.name.length);
-      }
-      return <li key={e.id} data-story={e.id}><a href={siteHref(href)}>
-        <GuildIcon name={categoryIcons[categoryOf(e)]} size={22}/>
-        <span>{title.replace(/ desde el último registro\.|\. \d+ niveles? más para la historia\./, "").replace(/\b1 puntos\b/g, "1 punto").replace(/\b1 muertes honorables\b/g, "1 muerte honorable")}</span>
-        <time dateTime={e.at}>{new Date(e.at).toLocaleDateString("es-ES", {day:"numeric",month:"short",timeZone:"UTC"})}</time>
-      </a></li>;
-    })}</ul>
-      : <p>El Heraldo aún espera su primera noticia.</p>}
-  </section>;
+
+function DailyStory({
+  story,
+  members,
+  play,
+}: {
+  story: Story;
+  members: Member[];
+  play?: ReturnType<typeof editionPlay>;
+}) {
+  const { lead, rows } = story;
+  const primary = members.find((m) => m.id === lead.characterId);
+  const movement = categoryOf(lead) === "membership";
+  if (rows.length === 1 && !movement && !play)
+    return <NewsEntry event={lead} members={members} storyKey={story.key} />;
+  const topics = new Set(rows.map(categoryOf));
+  return (
+    <article className="news-story" data-story={story.key}>
+      <div className="story-meta">
+        <time dateTime={lead.at}>
+          {new Date(lead.at).toLocaleTimeString("es-ES", {
+            hour: "2-digit",
+            minute: "2-digit",
+            timeZone: "UTC",
+          })}
+        </time>
+        <span>
+          {topics.size > 1 ? "Resumen" : categories[categoryOf(lead)]}
+        </span>
+      </div>
+      <div className="story-content">
+        {movement ? (
+          <a
+            className="news-register"
+            href={siteHref(archivePath("movimientos"))}
+          >
+            {membershipHeadline(story, members)} →
+          </a>
+        ) : (
+          <>
+            {primary && <MemberLink member={primary} />}{" "}
+            {dailySummary(rows, primary, members)}
+            <details className="news-breakdown">
+              <summary>
+                {play ? "Ver remontada y detalles" : "Ver detalles"} (
+                {rows.length})
+              </summary>
+              {play && <EditionPlay key={play.key} play={play} />}
+              {rows
+                .filter(
+                  (e) =>
+                    !(
+                      play &&
+                      e.kind === "overtake" &&
+                      e.at === play.at &&
+                      play.rivals.some((r) => r.member.id === rivalId(e))
+                    ),
+                )
+                .map((e) => (
+                  <NewsEntry key={e.id} event={e} members={members} />
+                ))}
+            </details>
+          </>
+        )}
+      </div>
+    </article>
+  );
+}
+
+export function LatestHeadlines({
+  events,
+  members,
+}: {
+  events: Activity[];
+  members: Member[];
+}) {
+  const latest = frontPageStories(events);
+  return (
+    <section className="latest-headlines" aria-labelledby="latest-title">
+      <header>
+        <h2 id="latest-title" className="paper-title">
+          <GuildIcon name="dispatch" size={27} />
+          El Heraldo
+        </h2>
+        <a href={siteHref(archivePath("news"))}>Leer edición →</a>
+      </header>
+      {latest.length ? (
+        <ul>
+          {latest.map((story) => {
+            const e = primaryEvent(story);
+            const member = members.find((m) => m.id === e.characterId);
+            const name = member && fullName(member);
+            const day = e.at.slice(0, 10);
+            let href =
+              archivePath("news") +
+              "?edicion=" +
+              day +
+              "&noticia=" +
+              encodeURIComponent(story.key);
+            let title = [
+              name,
+              memberNews(e, member).replace(
+                /\. (?:Iguala|Firma|Comparte) .+$/,
+                ".",
+              ),
+            ]
+              .filter(Boolean)
+              .join(" ");
+            if (e.kind === "trophy") {
+              title = e.text;
+              if (e.id.startsWith("trophy/"))
+                href =
+                  archivePath("awards") +
+                  "?trofeo=" +
+                  encodeURIComponent(e.id.slice(7));
+            } else if (categoryOf(e) === "membership") {
+              title = membershipHeadline(story, members);
+              href = archivePath("movimientos");
+            } else if (e.kind === "overtake") {
+              title = [
+                name,
+                dailySummary(
+                  story.rows.filter((row) => row.kind === "overtake"),
+                  member,
+                  members,
+                ),
+              ]
+                .filter(Boolean)
+                .join(" ");
+            }
+            return (
+              <li key={story.key} data-story={story.key}>
+                <a href={siteHref(href)}>
+                  <GuildIcon name={categoryIcons[categoryOf(e)]} size={23} />
+                  <span>{title}</span>
+                  <time dateTime={e.at}>
+                    {new Date(e.at).toLocaleDateString("es-ES", {
+                      day: "numeric",
+                      month: "short",
+                      timeZone: "UTC",
+                    })}
+                  </time>
+                </a>
+              </li>
+            );
+          })}
+        </ul>
+      ) : (
+        <p>El Heraldo aún espera su primera noticia.</p>
+      )}
+    </section>
+  );
 }
 export function Newspaper({
   events,
@@ -202,13 +293,25 @@ export function Newspaper({
 }) {
   const params = new URLSearchParams(location.hash.split("?")[1]);
   const queryDay = featured ? params.get("trofeos") : null;
-  const trophyDay = queryDay && /^\d{4}-\d{2}-\d{2}$/.test(queryDay) ? queryDay : undefined;
+  const trophyDay =
+    queryDay && /^\d{4}-\d{2}-\d{2}$/.test(queryDay) ? queryDay : undefined;
   const requested = featured ? params.get("edicion") : null;
-  const editionDay = trophyDay ?? (requested && /^\d{4}-\d{2}-\d{2}$/.test(requested) ? requested : undefined);
-  const [category, setCategory] = useEntryState<string>("newsCategory", trophyDay ? "trophy" : "all");
+  const editionDay =
+    trophyDay ??
+    (requested && /^\d{4}-\d{2}-\d{2}$/.test(requested)
+      ? requested
+      : undefined);
+  const highlighted = params.get("noticia");
+  const [category, setCategory] = useEntryState<string>(
+    "newsCategory",
+    trophyDay ? "trophy" : "all",
+  );
   const [limit, setLimit] = useEntryState<number>("newsLimit", 8);
   const [archivedDays, setArchivedDays] = useState<string[]>([]);
-  const [archivedEvents, setArchivedEvents] = useState<Activity[] | null>(null);
+  const [edition, setEdition] = useState<{
+    day: string;
+    events: Activity[];
+  } | null>(null);
   const [archiveError, setArchiveError] = useState(false);
   const days = Array.from(
     new Set([
@@ -221,6 +324,7 @@ export function Newspaper({
     .sort()
     .reverse();
   const [day, setDay] = useEntryState<string>("newsDay", editionDay ?? days[0]);
+  const archivedEvents = edition?.day === day ? edition.events : null;
   useEffect(() => {
     const abort = new AbortController();
     fetch(apiUrl("/api/editions"), { signal: abort.signal })
@@ -231,11 +335,13 @@ export function Newspaper({
   }, []);
   useEffect(() => {
     const abort = new AbortController();
-    setArchivedEvents(null);
     setArchiveError(false);
     fetch(apiUrl("/api/editions?day=" + day), { signal: abort.signal })
       .then((r) => (r.ok ? r.json() : Promise.reject()))
-      .then((d) => setArchivedEvents((d as { events: Activity[] }).events))
+      .then((d) => {
+        if (!abort.signal.aborted)
+          setEdition({ day, events: (d as { events: Activity[] }).events });
+      })
       .catch(() => {
         if (!abort.signal.aborted) setArchiveError(true);
       });
@@ -243,43 +349,43 @@ export function Newspaper({
   }, [day]);
   const rows =
     archivedEvents ?? events.filter((e) => e.at.slice(0, 10) === day);
-  const play = featured ? editionPlay(rows, members.filter(isCurrentMember)) : undefined;
+  const play = featured
+    ? editionPlay(rows, members.filter(isCurrentMember))
+    : undefined;
   useEffect(() => {
-    const id = window.history.state?.returnStory;
-    if (id && archivedEvents) {
+    const id =
+      window.history.state?.returnStory ??
+      (day === editionDay ? highlighted : null);
+    if (id && (archivedEvents || archiveError)) {
       const story = Array.from(
         document.querySelectorAll<HTMLElement>("[data-story]"),
       ).find((el) => el.dataset.story === id);
+      if (story) {
+        const details = story.closest("details");
+        if (details) details.open = true;
+      }
       if (
         story &&
-        (story.getBoundingClientRect().bottom < 60 ||
+        (story.getBoundingClientRect().bottom <
+          (document.querySelector(".guild-navigation")?.getBoundingClientRect()
+            .bottom ?? 60) ||
           story.getBoundingClientRect().top > innerHeight)
       )
         story.scrollIntoView({ block: "center" });
     }
-  }, [archivedEvents]);
-  const counts = rows.reduce<Record<string, number>>((counts, row) => {
-    for (const key of storyCategories(row)) counts[key] = (counts[key] ?? 0) + 1;
-    return counts;
-  }, {});
-  const visible = rows
-    .filter((row) => category === "all" || storyCategories(row).includes(category))
-    .filter(
-      (row) =>
-        !(
-          category === "all" &&
-          play &&
-          row.kind === "overtake" &&
-          row.at === play.at &&
-          row.characterId === play.lead.member.id &&
-          play.rivals.some((r) => r.member.id === rivalId(row))
-        ),
-    )
-    .sort((a, b) => Date.parse(b.at) - Date.parse(a.at));
-  const sums = (metric: string) =>
-    rows
-      .filter((e) => e.metric === metric)
-      .reduce((n, e) => n + (e.delta ?? 0), 0);
+  }, [archivedEvents, archiveError, day, editionDay, highlighted]);
+  const allStories = groupNews(rows);
+  const counts = Object.fromEntries(
+    Object.keys(categories).map((key) => [
+      key,
+      allStories.filter((s) => s.rows.some((e) => inCategory(e, key))).length,
+    ]),
+  );
+  const visible = category === "all" ? allStories : groupNews(rows, category);
+  if (highlighted && day === editionDay) {
+    const index = visible.findIndex((s) => s.key === highlighted);
+    if (index > 0) visible.unshift(...visible.splice(index, 1));
+  }
   return (
     <section className="news-paper">
       <div className="paper-meta">
@@ -315,13 +421,6 @@ export function Newspaper({
       )}
       {rows.length ? (
         <>
-          <p className="news-totals">
-            {sums("level")} niveles · {sums("itemLevel")} puntos de equipo ·{" "}
-            {sums("honorableKills")} HK ganadas
-          </p>
-          {play && (category === "all" || category === "overtake") && (
-            <EditionPlay key={play.key} play={play} />
-          )}
           <div
             className="news-categories"
             role="group"
@@ -339,12 +438,32 @@ export function Newspaper({
                   }}
                 >
                   <GuildIcon name={categoryIcons[key]} size={18} /> {label}{" "}
-                  <small>{key === "all" ? rows.length : counts[key]}</small>
+                  <small>{counts[key]}</small>
                 </button>
               ))}
           </div>
-          {visible.slice(0, limit).map((e) => (
-            <NewsEntry key={e.id} event={e} members={members} />
+          {!visible.length && (
+            <p role="status">
+              No hay noticias de esta categoría en la edición elegida.
+            </p>
+          )}
+          {visible.slice(0, limit).map((story) => (
+            <DailyStory
+              key={story.key + category}
+              story={story}
+              members={members}
+              play={
+                play &&
+                story.rows.some(
+                  (e) =>
+                    e.kind === "overtake" &&
+                    e.at === play.at &&
+                    e.characterId === play.lead.member.id,
+                )
+                  ? play
+                  : undefined
+              }
+            />
           ))}
           {visible.length > limit && (
             <button className="news-more" onClick={() => setLimit(limit + 8)}>

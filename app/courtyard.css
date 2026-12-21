@@ -1,5 +1,5 @@
 .guild-nav-toolbar{position:relative;background:linear-gradient(105deg,#ba8b37,#edbd55 21%,#f2ca70 52%,#dfac4b 81%,#b98530)}
-.guild-nav-toolbar .guildhall-nav>div{width:min(880px,calc(100% - 320px))}
+.guild-nav-toolbar .guildhall-nav>div{width:min(880px,calc(100% - 360px))}
 .guild-menu-switch{position:absolute;right:clamp(10px,2vw,26px);top:7px;display:flex;align-items:center;gap:2px;padding:3px;border:1px solid #775024;border-radius:3px;background:#b78636;box-shadow:inset 0 1px 2px #62421d80,inset 0 -1px #ffe7a080}
 .guild-menu-switch a{display:flex;align-items:center;justify-content:center;gap:5px;min-height:32px;padding:5px 10px;border:1px solid transparent;border-radius:2px;font:600 12px/1.1 var(--interface);color:#38250e;white-space:nowrap}
 .guild-menu-switch a:hover{background:#ffdf89;border-color:#aa7833}
@@ -7,11 +7,10 @@
 .guild-menu-switch a:focus-visible{outline:2px solid #201509;outline-offset:2px}
 .courtyard-arrival{position:fixed;inset:0;z-index:100;pointer-events:none;background:#20150d;animation:arrive-from-courtyard .65s ease-out forwards}
 @keyframes arrive-from-courtyard{from{opacity:1}to{opacity:0}}
-@media(max-width:900px){
+@media(max-width:970px){
   .guild-nav-toolbar{display:flex;flex-direction:column}
-  .guild-nav-toolbar::before{content:"Menú de La Ganga";position:absolute;left:14px;top:19px;color:#38250e;font:600 13px var(--interface)}
   .guild-nav-toolbar .guildhall-nav>div{width:100%;padding:4px 8px 6px}
-  .guild-menu-switch{position:static;order:-1;align-self:flex-end;margin:5px 10px 3px;padding:2px;gap:2px}
+  .guild-menu-switch{position:static;order:-1;align-self:flex-end;margin:4px 10px;padding:2px;gap:2px}
   .guild-menu-switch a{min-height:40px;min-width:76px;padding:6px 10px;font-size:13px}
   .guild-menu-switch .guild-icon{display:none}
 }

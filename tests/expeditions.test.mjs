@@ -12,6 +12,7 @@ import {
   expeditions,
 } from "../features/expeditions.ts";
 import {
+  archiveGroups,
   guildSections,
   archivePath,
   sectionFromPath,
@@ -42,8 +43,12 @@ test("Each page is still addressable. New raid deep links accept only the three 
   assert.equal(new Set(guildSections.map(([k]) => k)).size, 20);
   for (const [id] of guildSections)
     assert.equal(sectionFromPath(archivePath(id) + "?raid=hyjal"), id);
-  assert.equal(groupForSection("raids").label, "Raids");
-  assert.equal(groupForSection("race").label, "Archivo");
+  assert.deepEqual(archiveGroups.map(g => g.label), ["Hermandad", "Progreso", "El Heraldo", "Creaciones"]);
+  assert.deepEqual(archiveGroups.map(g => g.sections[0][0]), ["overview", "expediciones", "news", "creations"]);
+  assert.equal(groupForSection("raids").label, "Hermandad");
+  assert.equal(groupForSection("race").label, "Progreso");
+  assert.equal(groupForSection("movimientos").label, "El Heraldo");
+  assert.equal(groupForSection("diario").label, "Creaciones");
   assert.equal(raidFrom("onyxia"), "onyxia");
   assert.equal(raidFrom("__proto__"), "barrow");
 });

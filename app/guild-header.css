@@ -1,155 +1,386 @@
 :root {
-  --guild-navigation-height: 64px;
-  --hall-width: min(1200px, 100% - 2 * var(--gutter));
+  --guild-navigation-height: 57px;
+  --hall-width: min(1280px, 100% - 2 * var(--gutter));
   --hall-type: Almendra, Georgia, serif;
   --hall-gold: #f4cb82;
 }
-.hall-head {
-  position: sticky;
-  top: 0;
-  z-index: 20;
-  background: linear-gradient(180deg, #251f17, #171410);
-  box-shadow: inset 0 -1px #886539, 0 2px 14px #100a0440;
+#root {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
 }
-.hall-bar, .hall-cover {
-  width: var(--hall-width);
+#root > footer {
+  margin-top: auto;
+}
+
+/* Keep the whole painting at 3:1. Only the soft fill behind the edges expands. */
+.hall-cover {
+  background: #18130d;
+  border-top: 2px solid #aa7b34;
+}
+.hall-panorama {
+  --canvas: min(82vw, 144svh, 2040px);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+}
+.hall-backdrop {
+  position: absolute;
+  z-index: -1;
+  inset: -28px;
+  background: center / cover no-repeat;
+  filter: blur(18px) brightness(0.46);
+  pointer-events: none;
+}
+.hall-art {
+  display: block;
+  width: var(--canvas);
+  cursor: zoom-in;
+  mask-image: linear-gradient(90deg, #0009, #000 4%, #000 96%, #0009);
+}
+.hall-art img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3/1;
+  object-fit: contain;
+}
+.hall-art:focus-visible {
+  mask-image: none;
+  outline-offset: -4px;
+}
+.guildhall-brand {
+  position: absolute;
+  top: 50%;
+  left: max(3%, 50% - var(--canvas) * 0.55);
+  transform: translateY(-50%);
+  width: calc(var(--canvas) * 0.155);
+  max-width: 290px;
+  filter: drop-shadow(0 5px 6px #100a04a8);
+}
+.guildhall-brand img {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.hall-caption {
+  display: grid;
+  grid-template-columns: fit-content(26%) 1fr auto;
+  align-items: center;
+  gap: clamp(14px, 1.8vw, 32px);
+  width: min(1540px, 100% - 2 * var(--gutter));
   margin-inline: auto;
+  padding-block: 9px;
+  color: #e7d8bf;
 }
-.hall-bar, .hall-brand, .guildhall-nav, .hall-direct, .hall-section,
-.hall-section button, .hall-tools, .hall-tools a, .hall-tools button, .hall-links a,
-.hall-heading, .hall-controls, .hall-controls a, .hall-controls button {
+.hall-caption .hall-title {
+  font: 700 clamp(20px, 1.65vw, 27px) / 1.08 var(--hall-type);
+  text-wrap: balance;
+  color: #ffe09e;
+}
+.hall-caption .hall-title a,
+.hall-controls {
   display: flex;
   align-items: center;
+  gap: 9px;
 }
-.hall-head button, .hall-cover button {
-  background: none;
-  padding: 0;
-  color: inherit;
-  font: inherit;
-  border: none;
+.hall-details {
+  border-inline-start: 1px solid #836337;
+  padding-inline-start: clamp(14px, 1.8vw, 32px);
+  font: clamp(14px, 1vw, 16px) / 1.42 var(--interface);
+  text-wrap: pretty;
 }
-.hall-bar {
+.hall-details a {
+  color: #ffdc84;
+}
+.hall-caption :is(.hall-title, p) a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.hall-controls {
+  font: 13px var(--interface);
+  font-variant-numeric: tabular-nums;
+  color: #e4c487;
+  white-space: nowrap;
+}
+.hall-controls button,
+.hall-controls a {
+  display: grid;
+  place-items: center;
+  height: 36px;
+  width: 36px;
+  border: 1px solid #886539;
+  background: var(--iron-face);
+  border-radius: 3px;
+  box-shadow:
+    inset 0 1px #ffdc802a,
+    0 1px 3px #0006;
+}
+.hall-controls :is(button, a):hover {
+  color: #ffebaf;
+  border-color: #e4b85c;
+}
+@media (max-width: 1000px) {
+  .hall-panorama {
+    --canvas: min(92vw, 170svh);
+  }
+  .guildhall-brand {
+    left: 2%;
+  }
+  .hall-caption {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 5px 10px;
+  }
+  .hall-details {
+    grid-column: 1/-1;
+    grid-row: 2;
+    border: 0;
+    padding: 0;
+    font: 14px/1.35 var(--reading);
+  }
+}
+@media (max-width: 680px) {
+  .hall-panorama {
+    --canvas: 100%;
+  }
+  .hall-art {
+    mask-image: none;
+  }
+  .hall-backdrop {
+    display: none;
+  }
+  .hall-caption .hall-title {
+    font-size: clamp(17px, 4.6vw, 22px);
+  }
+  .hall-caption .hall-title img,
+  .hall-controls span {
+    display: none;
+  }
+  .hall-details {
+    font-size: 13px;
+  }
+  .hall-controls {
+    gap: 5px;
+  }
+  .hall-controls button,
+  .hall-controls a {
+    width: 38px;
+    height: 38px;
+  }
+}
+.guild-navigation {
+  position: sticky;
+  z-index: 15;
+  top: 0;
+  box-shadow: 0 3px 9px #0b090777;
+}
+.guildhall-nav {
+  border-block: 1px solid #f4d889;
+  border-bottom-color: #77501e;
+  background: linear-gradient(
+    105deg,
+    #ba8b37,
+    #edbd55 21%,
+    #f2ca70 52%,
+    #dfac4b 81%,
+    #b98530
+  );
+  box-shadow:
+    inset 0 2px #ffdc80a6,
+    inset 0 -3px #855f288c,
+    0 3px 9px #0b090777;
+}
+.guildhall-nav > div {
+  width: min(100%, 880px);
+  padding: 5px 8px 6px;
+  margin: auto;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: clamp(2px, 0.5vw, 8px);
+}
+.guildhall-nav a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 5px 3px;
+  min-height: 44px;
+  color: #38250e;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  font: 600 clamp(14px, 1.1vw, 16px) / 1.15 var(--interface);
+  white-space: nowrap;
+}
+.guildhall-nav a:hover {
+  background: #ffdf89;
+  border-color: #aa7833;
+}
+.guildhall-nav a[aria-current] {
+  background: var(--iron-face);
+  color: #ffe09a;
+  border-color: #593b19;
+  box-shadow: var(--inset-rim);
+}
+.guildhall-nav a:focus-visible {
+  outline: 2px solid #201509;
+  outline-offset: 2px;
+}
+.guildhall-nav a:active {
+  box-shadow: inset 0 2px 4px #38250e99;
+}
+.guildhall-subnav {
+  background: linear-gradient(#30271c, #211b14);
+  border-bottom: 1px solid #98713a;
+  box-shadow: inset 0 1px #ffdf8a21;
+}
+.archive-links {
   position: relative;
-  height: var(--guild-navigation-height);
-  justify-content: space-between;
-  gap: 14px;
-  font: 16px/1.3 var(--interface);
-  color: #eaddc4;
+  display: flex;
+  width: fit-content;
+  max-width: 100%;
+  gap: 4px;
+  margin: 0 auto;
+  padding: 3px 8px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #a58041 #211b14;
 }
-.hall-brand { font: 700 29px/1 var(--hall-type); gap: 9px; color: #ffda8b; white-space: nowrap; }
-.hall-brand img { width: 43px; height: auto; filter: drop-shadow(0 2px 2px #000); }
-.guildhall-nav { align-items: stretch; height: 100%; gap: clamp(16px,2.4vw,36px); }
-.hall-section { position: relative; }
-.guildhall-nav > a, .hall-section > a, .hall-section > button { display: flex; align-items: center; gap: 6px; height: 100%; white-space: nowrap; }
-.hall-section > button svg { color: #d3ac69; }
-.hall-section > button[aria-expanded=true] svg { transform: rotate(180deg); }
-.hall-direct + button { width: 32px; justify-content: center; margin-right: -10px; }
-.guildhall-nav > a[aria-current], .hall-section[data-active=true] { color: #ffdc91; box-shadow: inset 0 -2px #e6b458; }
-.hall-head :is(a,button):hover, .hall-head button[aria-expanded=true], .hall-controls :is(a,button):hover { color: #ffdf97; }
-.hall-links, .hall-search {
+.archive-links a {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 8px 14px;
+  white-space: nowrap;
+  border-bottom: 2px solid transparent;
+  color: #ded0b3;
+  font: 600 14px/1.25 var(--interface);
+}
+.archive-links a:is(:hover, [aria-current]) {
+  color: #ffdc84;
+  border-color: #d7a546;
+  background: #c4933420;
+}
+.archive-links a:focus-visible {
+  outline: 2px solid #ffdc84;
+  outline-offset: -2px;
+}
+@media (max-width: 680px) {
+  .guildhall-nav > div {
+    padding: 3px;
+    gap: 1px;
+  }
+  .guildhall-nav a {
+    flex-direction: column;
+    gap: 2px;
+    padding: 3px 0;
+    font-size: clamp(11px, 3vw, 14px);
+  }
+  .guildhall-nav .guild-icon {
+    width: 21px;
+    height: 21px;
+  }
+  .archive-links {
+    gap: 2px;
+  }
+  .archive-links a {
+    font-size: 13px;
+    padding-inline: 11px;
+  }
+}
+.hall-find {
   position: absolute;
-  top: 100%;
-  right: 0;
-  z-index: 2;
-  padding: 6px;
+  z-index: 1;
+  top: 7px;
+  left: clamp(10px, 2vw, 26px);
+}
+.hall-find-button {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: #38250e;
+  border: 1px solid #875e26;
+  border-radius: 3px;
+  background: #ffd5763b;
+  padding: 0 12px;
+  min-height: 40px;
+  font: 600 14px var(--interface);
+}
+.hall-find-button:hover,
+.hall-find-button[aria-expanded="true"] {
+  background: #ffdf89;
+}
+.hall-find-button:focus-visible {
+  outline: 2px solid #201509;
+}
+.hall-search {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  width: min(340px, 100vw - 28px);
+  padding: 12px;
   background: #251f19;
   border: 1px solid #97703d;
-  box-shadow: inset 0 0 0 3px #141008, 0 10px 24px #08050199;
+  box-shadow:
+    inset 0 0 0 3px #141008,
+    0 10px 24px #08050199;
 }
-.hall-links { right: auto; left: 50%; transform: translateX(-50%); width: max-content; min-width: 225px; max-height: calc(100dvh - 74px); overflow: auto; }
-.hall-links a { gap: 11px; padding: 12px 14px; min-height: 44px; color: #f0dfc0; font: 15px var(--reading); }
-.hall-links a:is(:hover,[aria-current]) { background: #433524; color: #ffe4a3; }
-.hall-search { padding: 12px; width: min(340px,100%); }
-.hall-search .home-member-search { position: relative; margin: 0; width: 100%; }
-.hall-search .home-member-search input { font: 16px var(--reading); }
-.hall-search .home-search-results { max-height: calc(100dvh - 154px); overflow: auto; }
-.hall-tools { gap: 10px; color: var(--hall-gold); }
-.hall-tools button { justify-content: center; width: 40px; height: 44px; }
-.hall-tools a { font-size: 15px; padding-left: 18px; border-left: 1px solid #795d35; gap: 5px; white-space: nowrap; }
-.hall-tools .hall-menu { display: none; }
-.hall-cover {
-  margin-top: 24px;
-  display: grid;
-  grid-template-columns: 35% minmax(0,65%);
-  align-items: stretch;
-  background: radial-gradient(ellipse at 18% -100%,#6a5029,transparent 58%),linear-gradient(105deg,#231f17,#191712);
-  box-shadow: 0 0 0 1px #90703d,0 6px 24px #08050155;
+.hall-search .home-member-search {
+  position: relative;
+  margin: 0;
+  width: 100%;
 }
-.hall-art { cursor: zoom-in; display: grid; align-items: center; line-height: 0; }
-.hall-art img { display: block; width: 100%; height: auto; aspect-ratio: 3/1; object-fit: contain; }
-.hall-caption {
-  padding: clamp(18px,2.1vw,30px);
-  display: flex; flex-direction: column; justify-content: center;
-  align-items: start; gap: 10px; min-width: 0;
-  box-shadow: inset 0 0 0 4px #211d16,inset 0 0 0 5px #644c2f;
+.hall-search .home-member-search input {
+  font: 16px var(--reading);
+  min-width: 0;
 }
-.hall-heading { color: var(--hall-gold); font: 600 11px/1.4 var(--reading); letter-spacing: .14em; text-transform: uppercase; gap: 8px; }
-.hall-heading::before { content: ""; background: #a88141; width: 24px; height: 1px; }
-.hall-caption h1 { font: 700 clamp(26px,2.8vw,40px)/1.04 var(--hall-type); text-wrap: balance; color: #ffebc4; }
-.hall-details {
-  color: #d8cbb7; font: clamp(15px,1.15vw,17px)/1.4 var(--interface);
-  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+.hall-search .home-search-results {
+  max-height: calc(100dvh - 154px);
+  overflow: auto;
 }
-.hall-details:focus-within { display: block; }
-.hall-caption a:hover { text-decoration: underline; text-underline-offset: 3px; }
-.hall-controls { gap: 13px; width: 100%; font: 14px var(--interface); color: #dbc8a3; margin-top: 3px; }
-.hall-controls button { border: 1px solid #816438; background: #14120f77; border-radius: 50%; color: var(--hall-gold); justify-content: center; width: 36px; height: 36px; }
-.hall-controls button:hover { background: #594524; }
-.hall-controls a { gap: 7px; color: var(--hall-gold); margin-left: auto; }
-@media (min-width: 801px) and (max-width: 1080px) {
-  .hall-brand { font-size: 24px; }
-  .hall-brand img { width: 34px; }
-  .hall-bar { font-size: 15px; }
-  .guildhall-nav { gap: 15px; }
-  .hall-tools { gap: 4px; }
-  .hall-tools a { padding-left: 10px; font-size: 14px; }
-  .hall-caption { gap: 7px; padding: 17px; }
-  .hall-details { font: 14px/1.35 var(--reading); -webkit-line-clamp: 2; }
-  .hall-controls { gap: 7px; font-size: 13px; }
-  .hall-heading { font-size: 10px; }
-  .hall-caption h1 { font-size: 25px; }
-}
-@media (max-width: 800px) {
-  :root { --guild-navigation-height: 56px; }
-  .hall-bar { gap: 5px; }
-  .hall-brand { font-size: 24px; gap: 6px; }
-  .hall-brand img { width: 34px; }
-  .hall-tools { gap: 4px; }
-  .hall-tools a { font-size: 14px; padding-left: 8px; }
-  .hall-tools .hall-menu { display: flex; }
-  .guildhall-nav {
-    display: none;
-    position: absolute; left: 0; right: 0; top: 100%; height: auto;
-    background: #211c16; border: 1px solid #967140; padding: 8px;
-    box-shadow: 0 12px 25px #0e090688;
-    max-height: calc(100dvh - 66px); overflow-y: auto;
+@media (min-width: 971px) and (max-width: 1100px) {
+  .guildhall-nav a {
+    gap: 4px;
+    font-size: 13px;
   }
-  .guildhall-nav[data-mobile=true] { display: block; }
-  .hall-section { display: flex; flex-wrap: wrap; }
-  .guildhall-nav > a, .hall-section > button, .hall-section > a {
-    padding: 0 12px; height: 46px; width: 100%; justify-content: space-between;
+  .guildhall-nav > div {
+    grid-template-columns: 0.87fr 1.15fr 0.95fr 1.04fr 1.1fr;
   }
-  .hall-section .hall-direct { flex: 1; width: auto; }
-  .hall-section .hall-direct + button { width: 48px; margin: 0; justify-content: end; }
-  .hall-links { position: static; transform: none; width: 100%; min-width: 0; max-height: none; background: #19150f; border: none; box-shadow: none; padding: 4px; }
-  .hall-cover { display: flex; flex-direction: column-reverse; margin-top: 16px; }
-  .hall-caption { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: center; padding: 10px 14px; gap: 2px 10px; }
-  .hall-caption h1 { font-size: clamp(20px,4.2vw,26px); }
-  .hall-details { grid-row: 2; grid-column: 1/-1; font: 14px/1.32 var(--reading); -webkit-line-clamp: 2; }
-  .hall-heading, .hall-controls span { display: none; }
-  .hall-controls { gap: 8px; margin: 0; }
-  .hall-controls button { height: 38px; width: 38px; }
+  .guildhall-nav a .guild-icon {
+    width: 20px;
+    height: 20px;
+  }
 }
-@media (max-width: 530px) {
-  .hall-controls a { display: none; }
-  .hall-tools a svg { display: none; }
-  .hall-tools button { width: 36px; }
-  .hall-cover { margin-top: 12px; }
-  .hall-caption { padding: 9px 12px 12px; }
-  .hall-details { font-size: 13px; }
+@media (max-width: 970px) {
+  .hall-find {
+    top: 8px;
+  }
+  .guild-nav-toolbar .guildhall-nav > div {
+    padding-inline: 3px;
+  }
+}
+@media (max-width: 680px) {
+  .guildhall-nav > div {
+    grid-auto-columns: auto;
+    grid-template-columns: 0.87fr 1.15fr 0.95fr 1.05fr 1.13fr;
+  }
+  .guildhall-nav a {
+    white-space: normal;
+    text-align: center;
+  }
 }
 @media (max-width: 365px) {
-  .hall-brand { font-size: 21px; }
-  .hall-tools { gap: 1px; }
-  .hall-tools a { font-size: 13px; }
+  .guildhall-nav a {
+    font-size: 10px;
+  }
+  .hall-find-button {
+    padding-inline: 8px;
+  }
 }

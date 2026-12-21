@@ -21,9 +21,9 @@
   box-shadow:inset 0 0 0 4px #18150f,inset 0 0 0 5px #af94532b,0 6px 20px #0002;
 }
 .eb-focus {
-  padding:26px clamp(22px,3vw,44px);
+  padding:20px clamp(22px,3vw,38px);
   gap:clamp(20px,4vw,70px);
-  background:radial-gradient(ellipse at 4% 5%,#43433577,transparent 65%),linear-gradient(115deg,#22271f,#172321 65%,#21221a);
+  background:linear-gradient(105deg,#272118f2,#181710d6 45%,#221e17f5),url("./art/fortaleza.webp") center 48% / cover;
 }
 .eb-focus-name { gap:16px; }
 .eb-focus-name img {filter:drop-shadow(0 3px 4px #0006)}
@@ -40,10 +40,10 @@
 .eb-link,.eb-action {width:fit-content;display:inline-flex;justify-content:center;text-underline-offset:3px}
 .eb-link,.eb-book .eb-link { color:var(--hall-gold);font:600 14px/1.35 var(--reading);gap:7px; }
 .eb-focus-action {text-align:center}
-.eb-focus-action small{display:block;color:#ceceba;font-size:13px;margin-top:8px}
+.eb-focus-action small{display:block;color:#e2d4b8;font-size:13px;margin-top:8px}
 .eb-action {background:linear-gradient(#ffdd91,#e0a84a);color:#2e1d09;font:600 16px var(--interface);min-height:44px;padding:10px 24px;box-shadow:0 0 0 1px #976d2d,inset 0 0 0 1px #ffe4a5,0 3px 6px #0003;border-radius:3px;border:0;gap:10px}
 .eb-action:hover {background:#ffe5a4;color:#291a0a}
-.eb-home .latest-headlines {margin:29px 0 0;}
+
 .eb-home .latest-headlines header {margin-bottom:10px}
 .eb-home .latest-headlines .paper-title {font-size:clamp(26px,2.4vw,32px)}
 .eb-home .latest-headlines header a{color:var(--hall-gold);text-decoration:none;font:14px var(--interface)}
@@ -55,9 +55,6 @@
 .eb-home .latest-headlines time,.eb-updated {font-size:13px;color:var(--faint);white-space:nowrap}
 .eb-updated{flex-wrap:wrap;justify-content:end;margin-top:10px;gap:3px 5px;white-space:normal}
 .eb-updated button{padding:9px;color:var(--hall-gold)}
-.eb-honors {margin:18px 0;padding:16px;border:1px solid #725738}
-.eb-honors summary{font:20px var(--interface);color:var(--hall-gold)}
-.eb-honors[open] summary{margin-bottom:14px}
 .eb-book { width:min(940px,100%);margin:0 auto; }
 .eb-book-head {margin:0 0 25px;flex-wrap:wrap}
 .eb-book-head .eb-action{font-size:15px;padding-inline:18px}
@@ -137,7 +134,6 @@
   .eb-focus-name{gap:12px}
   .eb-focus-action .eb-action{width:100%;min-height:42px}
   .eb-focus-action small{font-size:13px}
-  .eb-home .latest-headlines{margin-top:22px}
   .eb-home .latest-headlines header{gap:4px 9px;flex-wrap:wrap}
   .eb-home .latest-headlines .paper-title {font-size:24px}
   .eb-home .latest-headlines header a{font-size:13px}
@@ -174,3 +170,111 @@
   .eb-legacy details{width:100%}
   .eb-legacy details summary{width:fit-content}
 }
+
+/* Classic noticeboard: the daily portraits, one edition and the tavern. */
+.guild-board {
+  display: grid;
+  grid-template-columns: minmax(0, 1.85fr) minmax(330px, 1fr);
+  gap: 18px;
+  margin-block: 20px 26px;
+}
+.guild-column { min-width: 0; display: grid; gap: 16px; }
+.guild-board .home-honors,
+.guild-board .latest-headlines,
+.guild-board .rumor-panel {
+  min-width: 0;
+  margin: 0;
+  padding: clamp(14px,1.3vw,20px);
+  border: 1px solid #735b36;
+  border-top: 2px solid #c99749;
+  box-shadow: 0 4px 12px #100c0833;
+  background: linear-gradient(125deg,#30271d,#241f19 75%);
+}
+.guild-board .home-honors { display: flex; flex-direction: column; }
+.guild-board :is(.home-honors,.latest-headlines,.rumor-panel) > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  margin: 0;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--hair);
+}
+.guild-board .home-honors > header { padding-bottom: 0; border: 0; }
+.guild-board :is(.home-honors,.latest-headlines,.rumor-panel) h2,
+.guild-board .latest-headlines .paper-title {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  color: #ffe0a0;
+  font: 700 clamp(23px, 2vw, 28px)/1.1 var(--hall-type);
+}
+.guild-board .home-honors header a, .guild-board .latest-headlines header a {
+  font: 14px/1.3 var(--interface);
+  color: var(--hall-gold);
+}
+.guild-board header a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.guild-board .strength-edition { font: 13px/1.4 var(--reading); margin: 6px 0 13px; color: var(--faint); }
+.guild-board .home-honors .honor-gallery {
+  flex: 1;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0;
+}
+.guild-board .honor-card:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.guild-board .honor-card { --scene-height: clamp(120px, 10.5vw, 158px); }
+.guild-board .honors .laureate-plaque { padding: 7px 10px 8px 18px; min-height: 57px; }
+.guild-board .honors .honor-inscription { padding: 13px; }
+.guild-board .honors .honor-score { margin-top: 11px; }
+.guild-board .strength-directory { margin: 11px 0 0; border: 0; border-top: 1px solid var(--hair); background: transparent; }
+.guild-board .strength-directory summary { padding: 11px 0 0; font: 14px var(--interface); }
+.guild-board .strength-directory p { margin: 9px 0; }
+.guild-board .latest-headlines li:first-child { border-top: 0; }
+.guild-board .latest-headlines li:last-child { border-bottom: 0; }
+.guild-board .latest-headlines li a { grid-template-columns: 24px minmax(0,1fr); gap: 2px 10px; padding: 9px 0; font: 14px/1.38 var(--reading); }
+.guild-board .latest-headlines li img { grid-row: span 2; }
+.guild-board .latest-headlines time { grid-column: 2; font-size: 12px; }
+.guild-board .latest-headlines li:last-child a { padding-bottom: 0; }
+.guild-board .rumor-edition { font: 12px/1.4 var(--reading); margin-top: 4px; color: var(--faint); }
+.guild-board .rumor-controls { gap: 5px; }
+.guild-board .rumor-controls button { width: 35px; height: 35px; }
+.guild-board .rumor-body { gap: 11px; padding-top: 12px; }
+.guild-board .rumor-icon { width: 46px; height: 46px; }
+.guild-board .rumor-body h3 { font: 700 20px/1.1 var(--hall-type); }
+.guild-board .rumor-body p { font: 14px/1.4 var(--reading); }
+.guild-board .rumor-answers { gap: 6px; }
+.guild-board .rumor-answers button { font-size: 13px; padding-inline: 9px; }
+.guild-board .tavern-activity-link { margin-top: 10px; padding-top: 9px; border-top: 1px solid var(--hair); }
+.eb-home .creations-preview { grid-area: auto; }
+.eb-home .creations-heading h2 { font-size: clamp(23px, 2vw, 28px); }
+.eb-home .creations-heading .eyebrow { display: none; }
+@media (max-width: 950px) {
+  .guild-board { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  .guild-column { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 14px; }
+}
+@media (max-width: 680px) {
+  .guild-column { grid-template-columns: minmax(0,1fr); }
+  .guild-board { margin: 14px 0 22px; }
+  .guild-board .home-honors .honor-gallery { gap: 7px; }
+  .guild-board .home-honors { padding: 12px 10px; }
+  .guild-board .honors .honor-card { --scene-height: 108px; }
+  .guild-board .honors .laureate-plaque { padding: 6px 6px 7px 10px; }
+  .guild-board .honors .honor-inscription { padding: 8px; }
+  .guild-board .strength-edition span { display: none; }
+}
+@media (max-width: 370px) {
+  .guild-board .home-honors .honor-gallery { grid-template-columns: minmax(0,1fr); }
+}
+.news-paper .news-register { color: #493416; text-decoration: underline; text-underline-offset: 3px; }
+.news-paper .news-breakdown { margin-top: 6px; }
+.news-paper .news-breakdown > summary { color: #5c4216; font: 600 13px/1.6 var(--interface); }
+.news-breakdown > summary:focus-visible { outline: 2px solid #6b4615; }
+.news-paper .news-breakdown article.news-story { border-bottom: 0; border-top: 1px solid #aa8f4e88; padding: 8px 0; }
+.news-paper .news-breakdown .edition-play { margin: 10px 0; }
+.news-paper .news-breakdown .play-copy p { color: #f0dfc0; }
+.news-paper .news-breakdown .replay-phase { color: #ffdd95; }
+.news-paper .news-breakdown .play-copy h3 { color: #fff0c5; }
