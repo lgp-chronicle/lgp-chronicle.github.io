@@ -24,7 +24,7 @@ import "../app/guild-entrance.css";
 import "../app/guildhall.css";
 import "../app/cover-gallery.css";
 import "../app/membership.css";
-import "../app/courtyard.css";
+
 function App() {
   const [fromCourtyard, setFromCourtyard] = useState(consumeCourtyardArrival);
   const selection = useRef<string | undefined>(undefined);
@@ -143,7 +143,7 @@ function App() {
       >
         <Shell
           cover={selection.current}
-          scene={selection.current && data ? coverCatalogue(data.members)[selection.current] : undefined}
+          members={data?.members}
           path={routePath}
           onReplay={
             data?.members.length ? () => setEntrance("replay") : undefined

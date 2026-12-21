@@ -11,8 +11,8 @@ import {
   Settings2,
   UsersRound,
 } from "lucide-react";
-import { searchable } from "../lib/guild-navigation.ts";
-import { assetUrl } from "../lib/public-settings.ts";
+import { archivePath, searchable } from "../lib/guild-navigation.ts";
+import { siteHref, assetUrl } from "../lib/public-settings.ts";
 import { campOptions, recommendCamp } from "./raid-camp.ts";
 import { BuffSection, CampPanel, SpellButton } from "./raid-buffs.tsx";
 import { specIcons } from "./composition-icons.ts";
@@ -303,9 +303,9 @@ function summary(id: Raid, team: Raider[], plan: Pick[]) {
   return lines.join("\n");
 }
 
-export function RaidPlanner({ members }: { members: Member[] }) {
+export function RaidPlanner({ members, initialRaid="barrow" }: { members: Member[]; initialRaid?:Raid }) {
   const roster = candidates(members);
-  const [raid, setRaid] = useState<Raid>("barrow");
+  const [raid, setRaid] = useState<Raid>(initialRaid);
   const [plans, setPlans] = useState(() => readPlans(roster));
   const [query, setQuery] = useState("");
   const [minLevel, setMinLevel] = useState(1);
@@ -487,7 +487,7 @@ export function RaidPlanner({ members }: { members: Member[] }) {
     <div className="raid-planner">
       <div className="rp-line rp-top">
         <div>
-          <p className="rp-kicker">La Ganga · Nivel 60</p>
+          <a className="rp-kicker" href={siteHref(archivePath("expediciones")+"?raid="+raid)}>Libro de expediciones →</a>
           <h2>Planificador de raids</h2>
         </div>
         <div className="rp-actions">

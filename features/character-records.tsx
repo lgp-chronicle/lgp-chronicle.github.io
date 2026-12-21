@@ -1,6 +1,9 @@
 import { ChevronDown } from "lucide-react";
 import { GuildIcon, type GuildIconName } from "@/components/guild-icon";
-import { assetUrl } from "@/lib/public-settings";
+import { assetUrl, siteHref } from "@/lib/public-settings";
+import { archivePath } from "@/lib/guild-navigation";
+import { expeditions, profileProgress, raidIds } from "./expeditions";
+import { raids } from "./raid-plan";
 import { ago, display } from "./analytics";
 import { numeric, type Profile } from "./types";
 import { knownProfession } from "./professions";
@@ -189,7 +192,9 @@ function achievementGroup(name: string) {
 }
 
 function ActivityRecords({ profile: p }: { profile: Profile }) {
-  const achievements = p.achievements ?? [];
+  const achievements = Array.from(new Set(p.achievements ?? []));
+  const legacy = raidIds.map(raid=>({raid, ...profileProgress(p,raid)})).filter(row=>row.count);
+  const remaining = achievements.filter(label=>!raidIds.some(raid=>expeditions[raid].name===label||expeditions[raid].title===label));
   const maps = battlegrounds(p);
   return (
     <div className="record-spread">
@@ -277,16 +282,26 @@ function ActivityRecords({ profile: p }: { profile: Profile }) {
               </ul>
             </>
           )}
+          {legacy.length>0&&<>
+            <h3><GuildIcon name="compass" size={20}/>Legado de raids · Cuenta</h3>
+            <ul className="record-raids">
+              {legacy.map(row=><li key={row.raid}>
+                <a href={siteHref(archivePath("expediciones")+"?raid="+row.raid+"&vista=legado")}>
+                  {raids[row.raid].name} · {row.completed?"Completado":row.count+" / "+expeditions[row.raid].bosses.length+" criterios"} ↗
+                </a>
+              </li>)}
+            </ul>
+          </>}
           <h3>
             <GuildIcon name="journal" size={20} />
-            Logros registrados{" "}
-            {p.achievements?.length ? (
-              <small>{p.achievements.length}</small>
+            Otros logros registrados{" "}
+            {remaining.length ? (
+              <small>{remaining.length}</small>
             ) : null}
           </h3>
-          {achievements.length ? (
+          {remaining.length ? (
             achievementGroups.map(([group, icon]) => {
-              const entries = achievements.filter(
+              const entries = remaining.filter(
                 (name) => achievementGroup(name) === group,
               );
               return (

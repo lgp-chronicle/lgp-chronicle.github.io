@@ -81,7 +81,7 @@ export function GuildStrengths({ data }: { data: GuildData }) {
         <summary>
           Ver los méritos de {members.length === 1 ? "1 personaje" : `los ${members.length} personajes`}
         </summary>
-        <p>Los puestos comparan a los miembros actuales con datos de esa estadística. La portada rota entre quienes han registrado cambios en los últimos {spotlightWindowDays} días.</p>
+        <p>Los puestos comparan a los miembros actuales con datos de esa estadística. El cuadro de honor rota entre quienes han registrado cambios en los últimos {spotlightWindowDays} días.</p>
         <ul>
           {members
             .sort((a, b) => fullName(a).localeCompare(fullName(b), "es"))

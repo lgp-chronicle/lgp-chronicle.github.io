@@ -1,210 +1,176 @@
-.home-dashboard {
-  display: grid;
-  gap: 18px;
-  padding-block: 26px 8px;
-  --dashboard-border: #6c5638;
-  --dashboard-panel: linear-gradient(135deg, #2d261d, #241e18 75%);
+.guild-dashboard>.archive { margin-top: 0; }
+.guild-dashboard.eb-home { width:var(--hall-width); padding:22px 0 34px; }
+.eb-home,.eb-book {
+  --faint:#c5b7a3;
+  --edge:#765a36;
+  --hair:#ac885345;
+  --title:#ffe6b4;
+  --sage:#92dabc;
+  color:#f2e7d6;
+  font:15px/1.5 var(--reading);
 }
-.home-dashboard > *, .home-dashboard-grid > *, .home-updates-grid > * { min-width: 0; }
-.home-dashboard-heading { display: flex; justify-content: space-between; align-items: center; gap: 18px; }
-.home-dashboard-heading .eyebrow { color: #c3a36b; font: 10px var(--reading); margin: 0 0 5px; letter-spacing: .14em; }
-.home-dashboard-heading h2 { font: 700 clamp(23px, 2.5vw, 31px)/1.12 Almendra, Georgia, serif; color: #ffe0a0; margin: 0 0 5px; }
-.home-dashboard-heading > div > span { font: 12px var(--reading); color: #bcae97; }
-.home-dashboard-tools { display: flex; align-items: center; gap: 8px; }
-.home-dashboard-tools .home-member-search { width: clamp(180px, 19vw, 260px); }
-.home-dashboard-tools .button { min-height: 40px; font-size: 12px; white-space: nowrap; }
-
-/* One quiet summary strip; the illustrated honor board is the main focus. */
-.home-pulse {
-  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
-  margin: 0; border: 1px solid var(--dashboard-border); background: #261f17;
+.eb-focus,.eb-book-head,.eb-caption,.eb-updated,.eb-note-actions,.eb-people,.eb-focus-name,
+.eb-action,.eb-link,.eb-switch,.eb-book summary,.eb-legacy li,.eb-home .latest-headlines header {
+  display:flex;
+  align-items:center;
+  gap:12px;
 }
-.home-pulse > div { display: grid; grid-template-columns: 32px 1fr auto; align-items: center; gap: 12px; padding: 14px 20px; }
-.home-pulse > div + div { border-left: 1px solid #6c563870; }
-.home-pulse dt { color: #e3cc9e; font: 600 14px var(--interface); }
-.home-pulse dt small { display: block; margin-top: 4px; color: #bbac94; font: 12px/1.2 var(--reading); }
-.home-pulse dd { margin: 0; color: #f6cc70; font: 600 30px/1 var(--interface); font-variant-numeric: tabular-nums; white-space: nowrap; }
-.home-pulse dd span { color: #b8a17a; font: 13px var(--reading); }
-
-/* Two dashboard columns: honors and collections, with news on the right. */
-.home-dashboard .home-dashboard-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 340px;
-  grid-template-areas: "creations creations" "honors members" "honors headlines" "updates tavern" "records records";
-  gap: 16px;
-  margin: 0;
-  align-items: stretch;
+.eb-focus,.eb-book-head,.eb-caption,.eb-home .latest-headlines header { justify-content:space-between; }
+.eb-focus,.eb-sheet {
+  border:1px solid var(--edge);
+  box-shadow:inset 0 0 0 4px #18150f,inset 0 0 0 5px #af94532b,0 6px 20px #0002;
 }
-.home-dashboard-grid > .membership-news { grid-area: members; }
-.home-honors-panel { grid-area: honors; }
-.home-updates-grid { grid-area: updates; }
-.home-dashboard-grid > .latest-headlines { grid-area: headlines; }
-.home-dashboard-grid > .rumor-panel { grid-area: tavern; }
-.home-dashboard-grid > .ferrogard-diary { grid-area: diary; }
-.home-dashboard-grid > .keen-panel { grid-area: keen; }
-.home-dashboard :is(.home-honors-panel, .membership-news, .recent-art, .recent-trophies, .latest-headlines, .rumor-panel) {
-  margin: 0; padding: 16px;
-  border: 1px solid var(--dashboard-border); background: var(--dashboard-panel);
-  box-shadow: 0 3px 12px #100c0826;
+.eb-focus {
+  padding:26px clamp(22px,3vw,44px);
+  gap:clamp(20px,4vw,70px);
+  background:radial-gradient(ellipse at 4% 5%,#43433577,transparent 65%),linear-gradient(115deg,#22271f,#172321 65%,#21221a);
 }
-.home-dashboard :is(.recent-art, .recent-trophies, .latest-headlines, .rumor-panel) > header {
-  display: flex; align-items: center; justify-content: space-between; gap: 8px;
-  min-height: 30px; margin: 0 0 10px; padding: 0 0 10px; border-bottom: 1px solid #84623760;
+.eb-focus-name { gap:16px; }
+.eb-focus-name img {filter:drop-shadow(0 3px 4px #0006)}
+.eb-kicker { font:600 11px/1.4 var(--reading); letter-spacing:.15em; text-transform:uppercase; color:var(--hall-gold);margin:0 0 4px; }
+.eb-focus h2,.eb-book-head h1,.eb-caption h2,.eb-home .latest-headlines .paper-title {
+  color:var(--title);font:700 clamp(32px,3vw,42px)/1.1 var(--hall-type);
+  margin:0; letter-spacing:normal;text-shadow:none;
 }
-.home-dashboard .home-dashboard-grid :is(.recent-art, .recent-trophies, .latest-headlines, .rumor-panel) h2,
-.home-dashboard .honors-heading .section-title {
-  margin: 0; padding: 0; font: 700 23px/1.1 Almendra, Georgia, serif; color: #ffe0a0; border: 0;
+.eb-progress { flex:1; max-width:405px; }
+.eb-progress strong,.eb-caption strong{font: 16px/1.4 var(--interface);color:#e8e4d7}
+.eb-meter { display:flex; gap:5px; margin:9px 0 10px; }
+.eb-meter i { flex:1; height:8px; background:#0f1513; border:1px solid #676452; border-radius:1px; }
+.eb-meter i[data-won=true]{background:linear-gradient(#9be0c3,#68af94);border-color:#9bd2ae77}
+.eb-link,.eb-action {width:fit-content;display:inline-flex;justify-content:center;text-underline-offset:3px}
+.eb-link,.eb-book .eb-link { color:var(--hall-gold);font:600 14px/1.35 var(--reading);gap:7px; }
+.eb-focus-action {text-align:center}
+.eb-focus-action small{display:block;color:#ceceba;font-size:13px;margin-top:8px}
+.eb-action {background:linear-gradient(#ffdd91,#e0a84a);color:#2e1d09;font:600 16px var(--interface);min-height:44px;padding:10px 24px;box-shadow:0 0 0 1px #976d2d,inset 0 0 0 1px #ffe4a5,0 3px 6px #0003;border-radius:3px;border:0;gap:10px}
+.eb-action:hover {background:#ffe5a4;color:#291a0a}
+.eb-home .latest-headlines {margin:29px 0 0;}
+.eb-home .latest-headlines header {margin-bottom:10px}
+.eb-home .latest-headlines .paper-title {font-size:clamp(26px,2.4vw,32px)}
+.eb-home .latest-headlines header a{color:var(--hall-gold);text-decoration:none;font:14px var(--interface)}
+.eb-home .latest-headlines ul,.eb-legacy { list-style:none;padding:0;margin:0 }
+.eb-home .latest-headlines li {border-top:1px solid var(--hair)}
+.eb-home .latest-headlines li:last-child{border-bottom:1px solid var(--hair)}
+.eb-home .latest-headlines li a {display:grid;align-items:center;gap:15px;grid-template-columns:26px 1fr auto;min-height:52px;padding:12px 6px;font-size:16px;color:#eddfca}
+.eb-home .latest-headlines li a:hover {background:#c9a2640e;color:#ffe4a8}
+.eb-home .latest-headlines time,.eb-updated {font-size:13px;color:var(--faint);white-space:nowrap}
+.eb-updated{flex-wrap:wrap;justify-content:end;margin-top:10px;gap:3px 5px;white-space:normal}
+.eb-updated button{padding:9px;color:var(--hall-gold)}
+.eb-honors {margin:18px 0;padding:16px;border:1px solid #725738}
+.eb-honors summary{font:20px var(--interface);color:var(--hall-gold)}
+.eb-honors[open] summary{margin-bottom:14px}
+.eb-book { width:min(940px,100%);margin:0 auto; }
+.eb-book-head {margin:0 0 25px;flex-wrap:wrap}
+.eb-book-head .eb-action{font-size:15px;padding-inline:18px}
+.eb-tabs {display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px}
+.eb-tabs a {display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 12px;color:#d9c8ac;min-height:55px; padding:10px; background:#211b16;border:1px solid #5f4b31;border-bottom:none; font:18px/1.2 var(--interface)}
+.eb-tabs a[aria-current] {background:linear-gradient(#45351f,#2b241c);color:#ffdc94;box-shadow:inset 0 3px #ecbb65;border-color:var(--edge)}
+.eb-tabs a:hover{color:#ffeac4;background:#3c3124}
+.eb-tabs small{font:13px/1.2 var(--reading);color:inherit}
+.eb-sheet {padding:clamp(20px,2.5vw,36px);background:linear-gradient(120deg,#30271e,#241f19 53%,#231e18)}
+.eb-switch {gap:4px;width:fit-content; border:1px solid #745b38;background:#191610;padding:3px;border-radius:4px}
+.eb-switch a{text-align:center;font:600 14px var(--reading);padding:10px 16px;color:#dacbb0;border-radius:2px;min-height:38px}
+.eb-switch a[aria-current]{color:#ffebbe;background:#50402b;box-shadow:inset 0 0 0 1px #9f7b47}
+.eb-switch a:hover{color:white}
+.eb-caption {margin:22px 0 10px;align-items:baseline;flex-wrap:wrap;gap:5px}
+.eb-caption h2{font-size:clamp(26px,2.35vw,32px)}
+.eb-caption strong{color:var(--sage)}
+.eb-book .eb-meter {margin-bottom:18px}
+.eb-book .eb-meter i{height:6px}
+.eb-book summary {min-height:50px;list-style:none;padding:10px 3px}
+.eb-book summary::-webkit-details-marker{display:none}
+.eb-book summary svg:last-child{margin-left:auto;color:var(--hall-gold)}
+.eb-book details[open]>summary svg:last-child{transform:rotate(180deg)}
+.eb-party {margin:0 0 12px}
+.eb-party>summary {color:var(--hall-gold);width:fit-content;min-height:40px;font-size:14px}
+.eb-help,.eb-party>p,.eb-empty {color:var(--faint);margin:8px 0 16px;max-width:76ch}
+.eb-empty{border-top:1px solid var(--hair);padding-top:18px;max-width:none}
+.eb-encounter {border-top:1px solid var(--hair)}
+.eb-encounter:last-child {border-bottom:1px solid var(--hair)}
+.eb-encounter>summary span {font:17px/1.35 var(--interface);flex:1}
+.eb-encounter>summary small {font-size:13px;color:#c5b8a2}
+.eb-encounter .eb-pending {margin-inline:2.5px;color:#ad997a}
+.eb-encounter .eb-tick,.eb-encounter .eb-tick~small {color:var(--sage)}
+.eb-encounter>summary:hover,.eb-encounter[open]>summary {color:var(--title);background:#d5b57708}
+.eb-body {padding:12px clamp(12px,2vw,34px) 18px;background:#1a1612a1;border-top:1px solid #b6925733;color:#d1c5af;font-size:14px}
+.eb-body p {margin-block:5px;overflow-wrap:anywhere}
+.eb-body h4 {color:#ebd5ab;font:16px var(--interface);margin:15px 0 8px}
+.eb-people {gap:6px 19px;flex-wrap:wrap;margin:8px 0 14px}
+.eb-people a,.eb-legacy a {font:15px/1.6 var(--interface)}
+.eb-caption a,.eb-body a:not(.eb-people a){color:var(--hall-gold);font-size:14px;margin-right:8px}
+.eb-book a:not(.eb-action,.eb-tabs a,.eb-switch a):hover,.eb-link:hover,.eb-home .latest-headlines header a:hover,.eb-book button.eb-link:hover {text-decoration:underline;text-underline-offset:3px}
+.eb-count{margin:22px 0 12px;font:19px var(--interface);color:var(--title)}
+.eb-legacy li{flex-wrap:wrap;justify-content:space-between;padding:12px 0;gap:6px 12px;border-top:1px solid var(--hair)}
+.eb-legacy li>div{display:flex;flex-wrap:wrap;align-items:center;gap:5px 13px}
+.eb-legacy time,.eb-legacy p{font-size:13px;color:var(--faint)}
+.eb-legacy strong{color:var(--sage);font-size:14px;white-space:nowrap;font-weight:500}
+.eb-legacy p{width:100%;text-wrap:pretty}
+.eb-notes {margin-top:13px;padding-top:10px;border-top:1px solid var(--hair)}
+.eb-notes .eb-note-actions {flex-wrap:wrap;gap:8px 18px;margin-top:6px}
+.eb-notes .eb-note-actions button{min-height:36px}
+.eb-fields,.eb-attendees {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 16px;margin-block:16px}
+.eb-fields label{min-width:0;color:#eddfc5}
+.eb-notes textarea,.eb-fields input {display:block;width:100%;min-width:0;font:16px var(--reading);margin-top:4px;background:#18140f;color:#eee0c7;padding:8px 10px;border-radius:3px;border:1px solid #775f3f}
+.eb-notes textarea{min-height:100px}
+.eb-attendees label{display:flex;gap:8px;align-items:center;cursor:pointer}
+.eb-attendees input{width:16px;height:16px;accent-color:var(--hall-gold)}
+.eb-notes details summary{list-style:inside;display:list-item;color:var(--hall-gold)}
+@media(max-width:980px){
+  .eb-focus {gap:25px;padding:24px}
+  .eb-focus h2{font-size:32px}
+  .eb-focus-name{gap:9px}
+  .eb-focus-name img{width:38px;height:38px}
+  .eb-focus .eb-action{padding-inline:15px}
+  .eb-focus-action small{font-size:12px}
 }
-.home-dashboard :is(.recent-art, .recent-trophies, .latest-headlines) header a {
-  font: 12px var(--reading); white-space: nowrap; color: #dfbf79;
+@media(max-width:800px){
+  .eb-focus {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px 26px}
+  .eb-focus-action{grid-column:2;grid-row:1/3}
+  .eb-progress{max-width:none}
+  .eb-focus-name img{width:44px;height:44px}
+  .eb-tabs a{gap:4px;font-size:16px;flex-direction:column;text-align:center}
+  .eb-tabs small{font-size:12px}
+  .eb-home .latest-headlines li a{font-size:15px;gap:10px}
 }
-
-.home-dashboard .home-honors-panel { display: flex; flex-direction: column; border-top: 2px solid #d3a54f; }
-.home-dashboard .honors-heading { margin: 0 0 7px; }
-.home-dashboard .honors-heading::after { display: none; }
-.home-honors { display: flex; flex-direction: column; flex: 1; min-height: 0; }
-.home-dashboard .strength-edition { font: 12px/1.4 var(--reading); margin-bottom: 12px; color: #bdae96; }
-.home-dashboard .home-honors .honor-gallery {
-  flex: 1; grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px; margin: 0; align-content: stretch;
+@media(max-width:560px){
+  .guild-dashboard.eb-home {padding-top:15px}
+  .eb-focus{display:flex;flex-direction:column;align-items:stretch;gap:14px;padding:20px}
+  .eb-focus-name{gap:12px}
+  .eb-focus-action .eb-action{width:100%;min-height:42px}
+  .eb-focus-action small{font-size:13px}
+  .eb-home .latest-headlines{margin-top:22px}
+  .eb-home .latest-headlines header{gap:4px 9px;flex-wrap:wrap}
+  .eb-home .latest-headlines .paper-title {font-size:24px}
+  .eb-home .latest-headlines header a{font-size:13px}
+  .eb-home .latest-headlines li a{font-size:14px;padding-inline:0;gap:8px}
+  .eb-home .latest-headlines time{font-size:12px}
+  .eb-book-head{margin-bottom:16px}
+  .eb-book-head h1{font-size:29px}
+  .eb-book-head .eb-action{font-size:14px;min-height:38px;padding:7px 12px}
+  .eb-tabs{gap:4px}
+  .eb-tabs a{font-size:14px;padding:9px 3px}
+  .eb-sheet{padding:16px 13px}
+  .eb-switch{gap:2px;width:100%}
+  .eb-switch a{flex:1 0 auto;padding:10px 4px;font-size:13px}
+  .eb-caption{margin-top:16px}
+  .eb-caption h2{font-size:24px}
+  .eb-caption strong{font-size:14px}
+  .eb-encounter>summary span{font-size:15px}
+  .eb-encounter>summary small{font-size:12px}
+  .eb-book summary{gap:8px}
+  .eb-party>summary{font-size:13px}
+  .eb-fields,.eb-attendees {grid-template-columns:1fr}
+  .eb-legacy li>div{flex:1;min-width:0;display:block}
+  .eb-legacy time{display:block}
+  .eb-legacy a{font-size:14px;overflow-wrap:anywhere}
+  .eb-legacy strong{font-size:13px}
+  .eb-body{padding:10px}
 }
-.home-dashboard .honors .honor-card { --scene-height: 124px; box-shadow: none; border-color: #79603b; }
-.home-dashboard .honors .honor-inscription { width: 68%; padding: 12px; }
-.home-dashboard .honors .honor-title h3 { font-size: clamp(16px, 5.4cqw, 21px); }
-.home-dashboard .honors .honor-score { margin-top: 10px; }
-.home-dashboard .honors .honor-score b { font-size: 34px; }
-.home-dashboard .honors .laureate-plaque { min-height: 54px; padding: 6px 10px 7px 18px; }
-.home-dashboard .honors .laureate-name { font-size: clamp(16px, 5.2cqw, 20px); }
-.home-dashboard .home-honors .strength-directory { margin: 10px 0 0; border: 0; border-top: 1px solid #725936; background: transparent; }
-.home-dashboard .strength-directory summary { padding: 9px 0 0; font: 12px var(--reading); color: #d5bc8f; }
-.home-dashboard .strength-directory[open] summary { padding-bottom: 10px; }
-
-.home-dashboard .membership-news { display: grid; grid-template-columns: 1fr; gap: 12px; align-content: start; }
-.home-dashboard .membership-news h2 { font: 700 20px/1.1 Almendra, Georgia, serif; }
-.home-dashboard .membership-news header { border: 0; padding: 0; margin-bottom: 10px; gap: 6px; }
-.home-dashboard .membership-news header small { font-size: 10px; color: #bca98b; }
-.home-dashboard .arrival-grid { grid-template-columns: 1fr; gap: 8px; }
-.home-dashboard .arrival-card { grid-template-columns: 66px minmax(0, 1fr); border: 0; background: #19161155; }
-.home-dashboard .arrival-art { min-height: 60px; }
-.home-dashboard .arrival-caption { padding: 5px 8px; font: 12px/1.2 var(--reading); }
-.home-dashboard .arrival-caption time { display: block; }
-.home-dashboard .arrival-caption ul { margin: 3px 0 0; }
-.home-dashboard .arrival-caption li { line-height: 1.2; }
-.home-dashboard .arrival-caption li a { font-size: 16px; }
-.home-dashboard .arrival-caption small, .home-dashboard .arrival-caption time { font: 11px/1.25 var(--reading); }
-.home-dashboard .arrival-caption small { margin-top: 3px; color: #baa990; }
-.home-dashboard .membership-news details { margin-top: 7px; }
-.home-dashboard .membership-news summary { font: 12px var(--reading); color: #d5bc8f; cursor: pointer; }
-.home-dashboard .membership-news details[open] .arrival-grid { margin-top: 8px; }
-.home-dashboard .membership-gallery { display: block; margin-top: 9px; font: 12px var(--reading); color: #dfbf79; }
-.home-dashboard .departure-list { margin: 0; padding-top: 10px; border-top: 1px solid #84623760; }
-.home-dashboard .departure-list h2 { font-size: 17px; color: #d7c5a4; }
-.home-dashboard .departure-list header { margin-bottom: 5px; }
-.home-dashboard .departure-list li { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; padding: 3px 0; }
-.home-dashboard .departure-list li a { font-size: 14px; }
-.home-dashboard .departure-list time { margin: 0; font-size: 10px; white-space: nowrap; }
-.home-dashboard .membership-news p { font: 12px/1.4 var(--reading); }
-
-.home-updates-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: stretch; }
-.home-dashboard :is(.recent-art, .recent-trophies) > header { flex-wrap: wrap; gap: 5px 10px; }
-.home-dashboard .recent-art ul { grid-template-columns: 1fr; gap: 8px; }
-.home-dashboard .recent-art li a { display: grid; grid-template-columns: 40% minmax(0, 1fr); align-items: center; border: 0; background: #19161155; }
-.home-dashboard .recent-art li a > :first-child { width: 100%; height: 62px; aspect-ratio: auto; object-fit: cover; }
-.home-dashboard .recent-art li a > div:last-child { padding: 7px 9px; display: block; }
-.home-dashboard .recent-art strong { display: block; font: 600 13px/1.25 var(--interface); }
-.home-dashboard .recent-art time { display: block; font: 11px var(--reading); margin-top: 4px; color: #baa88a; }
-.home-dashboard .recent-trophies ul { grid-template-columns: 1fr; margin: 0; gap: 0; }
-.home-dashboard .recent-trophies li { padding: 9px 0; background: transparent; border: 0; border-bottom: 1px solid #755b3955; gap: 9px; }
-.home-dashboard .recent-trophies li:first-child { padding-top: 0; }
-.home-dashboard .recent-trophies li:last-child { border-bottom: 0; padding-bottom: 0; }
-.home-dashboard .recent-trophies li > div { min-width: 0; }
-.home-dashboard .recent-trophy-title { font-size: 14px; }
-.home-dashboard .recent-winners { font: 12px/1.4 var(--reading); }
-.home-dashboard .recent-trophies time { display: block; margin-top: 3px; font: 10px var(--reading); color: #baa88a; }
-
-.home-dashboard .latest-headlines::before, .home-dashboard .latest-headlines::after { display: none; }
-.home-dashboard .latest-headlines > header { flex-wrap: wrap; gap: 5px 10px; }
-.home-dashboard .latest-headlines li { border-color: #755b3955; }
-.home-dashboard .latest-headlines li:first-child { border-top: 0; }
-.home-dashboard .latest-headlines li a { grid-template-columns: 22px minmax(0, 1fr); gap: 3px 8px; color: #e9d9b9; font: 13px/1.35 var(--reading); padding-block: 8px; }
-.home-dashboard .latest-headlines li img { grid-row: 1 / span 2; }
-.home-dashboard .latest-headlines time { grid-column: 2; color: #aa997e; font: 10px var(--reading); }
-.home-dashboard .rumor-panel > header { align-items: start; }
-.home-dashboard .rumor-edition { font: 11px/1.3 var(--reading); margin-top: 5px; color: #baa88a; }
-.home-dashboard .rumor-controls { gap: 4px; }
-.home-dashboard .rumor-controls button { width: 27px; height: 30px; min-height: 30px; }
-.home-dashboard .rumor-controls span { font: 11px var(--reading); white-space: nowrap; }
-.home-dashboard .rumor-body { gap: 9px; padding-top: 3px; }
-.home-dashboard .rumor-body h3 { font: 700 19px/1.15 Almendra, Georgia, serif; }
-.home-dashboard .rumor-body p { font: 12px/1.4 var(--reading); }
-.home-dashboard .rumor-answers { gap: 6px; }
-.home-dashboard .rumor-answers button { font-size: 12px; padding-inline: 9px; }
-.home-dashboard .rumor-reveal { font: 12px var(--reading); }
-.home-dashboard .tavern-shortcut { font: 12px/1.4 var(--reading); }
-.home-dashboard .ferrogard-diary { margin: 0; }
-.home-dashboard .ferrogard-diary > a { border-color: var(--dashboard-border); }
-
-@media (max-width: 1100px) and (min-width: 901px) {
-  .home-dashboard .home-dashboard-grid { grid-template-columns: minmax(0, 1fr) 300px; gap: 12px; }
-  .home-updates-grid { gap: 12px; }
-  .home-dashboard :is(.recent-art, .recent-trophies) { padding: 12px; }
-  .home-dashboard :is(.recent-art, .recent-trophies) h2 { font-size: 21px; }
-  .home-dashboard .recent-art li a { grid-template-columns: 34% minmax(0, 1fr); }
-  .home-pulse > div { padding-inline: 14px; gap: 8px; }
-  .home-pulse dt small { font-size: 11px; }
-}
-@media (max-width: 1000px) {
-  .home-dashboard-tools .button span { display: none; }
-  .home-dashboard-tools .button { min-width: 40px; }
-}
-@media (max-width: 900px) {
-  .home-dashboard .home-dashboard-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    grid-template-areas: "creations creations" "members members" "honors honors" "updates updates" "headlines tavern" "records records";
-  }
-  .home-dashboard .membership-news { grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr); gap: 18px; }
-  .home-dashboard .departure-list { border-top: 0; border-left: 1px solid #84623760; padding: 0 0 0 16px; }
-  .home-dashboard .departure-list li { flex-wrap: wrap; }
-  .home-dashboard .home-honors .honor-gallery { flex: initial; }
-  .home-dashboard .honors .honor-card { --scene-height: 112px; }
-  .home-pulse > div { gap: 9px; padding: 12px; grid-template-columns: 1fr auto; }
-  .home-pulse img { display: none; }
-  .home-pulse dd { font-size: 25px; }
-  .home-pulse dt { font-size: 13px; }
-  .home-pulse dt small { max-width: 14ch; }
-}
-@media (max-width: 600px) {
-  .home-dashboard { gap: 14px; padding-top: 18px; }
-  .home-dashboard-heading { flex-direction: column; align-items: start; gap: 12px; }
-  .home-dashboard-tools { width: 100%; }
-  .home-dashboard-tools .home-member-search { width: auto; flex: 1; }
-  .home-pulse > div { grid-template-columns: 1fr; align-content: start; gap: 7px; padding: 12px 9px; }
-  .home-pulse dt { font-size: 11px; }
-  .home-pulse dt small { min-height: 2.4em; font-size: 10px; max-width: none; }
-  .home-pulse dd { font-size: 25px; }
-  .home-pulse dd span { font-size: 11px; }
-  .home-dashboard .home-dashboard-grid { grid-template-columns: 1fr; grid-template-areas: "creations" "members" "honors" "updates" "headlines" "tavern" "records"; gap: 14px; }
-  .home-dashboard :is(.home-honors-panel, .membership-news, .recent-art, .recent-trophies, .latest-headlines, .rumor-panel) { padding: 12px; }
-  .home-dashboard :is(.recent-art, .recent-trophies, .latest-headlines, .rumor-panel) h2,
-  .home-dashboard .honors-heading .section-title { font-size: 23px; }
-  .home-dashboard .membership-news { grid-template-columns: 1fr; gap: 12px; }
-  .home-dashboard .departure-list { border-left: 0; border-top: 1px solid #84623760; padding: 10px 0 0; }
-  .home-dashboard .departure-list li { flex-wrap: nowrap; }
-  .home-dashboard .membership-news h2 { font-size: 20px; }
-  .home-dashboard .departure-list h2 { font-size: 17px; }
-  .home-dashboard .home-honors .honor-gallery { gap: 8px; }
-  .home-dashboard .honors .honor-card { --scene-height: 106px; }
-  .home-dashboard .honors .honor-inscription { padding: 8px; width: 80%; }
-  .home-dashboard .honors .honor-title h3 { font-size: 16px; }
-  .home-dashboard .honors .honor-score { margin-top: 8px; }
-  .home-dashboard .honors .honor-score b { font-size: 28px; }
-  .home-dashboard .honors .honor-score span { font-size: 11px; }
-  .home-dashboard .honors .laureate-plaque { padding: 5px 7px; }
-  .home-dashboard .honors .laureate-name { font-size: 15px; }
-  .home-dashboard .honors .laureate-merit { font-size: 11px; }
-  .home-updates-grid { grid-template-columns: 1fr; gap: 14px; }
-  .home-dashboard .recent-art li a { grid-template-columns: 38% minmax(0, 1fr); }
-  .home-dashboard .recent-trophies li > div { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 7px; }
-  .home-dashboard .recent-trophies time { grid-column: 2; grid-row: 1; }
-  .home-dashboard .recent-winners { grid-column: 1/-1; }
+.eb-legacy details {font-size:13px;color:var(--hall-gold)}
+.eb-legacy details summary {min-height:32px;padding:4px 0}
+.eb-legacy details[open] {width:100%}
+.eb-legacy details[open] summary{width:fit-content}
+.eb-legacy li>div {flex:1}
+@media (max-width:560px){
+  .eb-legacy details{width:100%}
+  .eb-legacy details summary{width:fit-content}
 }

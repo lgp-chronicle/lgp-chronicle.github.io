@@ -6,6 +6,7 @@ export const guildSectionIcons = {
   activity: "campfire",
   composicion: "shield",
   raids: "swords",
+  expediciones: "compass",
   collections: "crate",
   race: "boot",
   history: "steps",

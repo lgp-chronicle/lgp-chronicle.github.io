@@ -1,151 +1,259 @@
 "use client";
-
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import {
+  ArrowUpRight,
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  Expand,
+  Menu,
+  Play,
+  Search,
+  X,
+} from "lucide-react";
 import { siteHref, assetUrl } from "@/lib/public-settings";
 import {
   archiveGroups,
   archivePath,
   groupForSection,
   sectionFromPath,
+  withGalleryScene,
 } from "@/lib/guild-navigation";
-import { Play } from "lucide-react";
-import { coverMemberId, guildCovers, type CoverScene } from "@/lib/guild-covers";
-import { WelcomeArt } from "../features/welcome-art";
-import { Fragment, useLayoutEffect, useRef } from "react";
+import { coverCatalogue } from "@/lib/guild-covers";
+import { useEntryState } from "@/hooks/use-entry-state";
+import type { Member } from "@/features/types";
+import { HomeMemberSearch } from "@/features/roster";
+import { isCurrentMember } from "@/features/membership";
+import { Caption, original } from "@/features/cover-gallery";
 import { guildSectionIcons } from "./section-icons";
 import { GuildIcon } from "./guild-icon";
-import { CoverAction } from "./cover-action";
+
+function Cover({ members, initial }: { members: Member[]; initial: string }) {
+  const catalogue = coverCatalogue(members);
+  const keys = Object.keys(catalogue);
+  const [picked, setPicked] = useEntryState("homeCover", initial);
+  const id = keys.includes(picked) ? picked : keys[0];
+  const scene = catalogue[id];
+  if (!scene) return null;
+  const index = keys.indexOf(id);
+  const next = (n: number) =>
+    setPicked(keys[(index + n + keys.length) % keys.length]);
+  const href = siteHref(withGalleryScene(archivePath("gallery"), id));
+  return (
+    <section className="hall-cover" aria-label="Ilustración de portada">
+      <div className="hall-caption">
+        <a className="hall-heading" href={siteHref(archivePath("gallery"))}>
+          Galería de La Ganga <ArrowUpRight size={14} />
+        </a>
+        <h1 aria-live="polite">{scene.title}</h1>
+        <div className="hall-details">
+          <Caption members={members} scene={scene} />
+        </div>
+        <div className="hall-controls">
+          <button aria-label="Ilustración anterior" onClick={() => next(-1)}>
+            <ChevronLeft size={18} />
+          </button>
+          <span>
+            {index + 1} / {keys.length}
+          </span>
+          <button aria-label="Ilustración siguiente" onClick={() => next(1)}>
+            <ChevronRight size={18} />
+          </button>
+          <a href={href}>
+            <Expand size={15} />
+            Ampliar
+          </a>
+        </div>
+      </div>
+      <a className="hall-art" href={href} aria-label={"Ampliar " + scene.title}>
+        <img
+          key={id}
+          width={2172}
+          height={724}
+          src={original(id)}
+          alt={scene.title + " · " + scene.cast.join(", ")}
+          fetchPriority="high"
+        />
+      </a>
+    </section>
+  );
+}
 export function Shell({
   children,
   path = "/",
   cover = "mapa",
-  scene = guildCovers.mapa,
+  members,
   onReplay,
 }: {
-  children: React.ReactNode;
+  children: ReactNode;
   path?: string;
   cover?: string;
-  scene?: CoverScene;
+  members?: Member[];
   onReplay?: () => void;
 }) {
-  const { cast } = scene;
-  const activeGroup = groupForSection(
-    path.startsWith("/character/") ? "overview" : sectionFromPath(path),
-  );
-  const section = sectionFromPath(path);
-  const navigation = useRef<HTMLDivElement>(null);
-  const submenu = useRef<HTMLElement>(null);
-  useLayoutEffect(() => {
-    const node = navigation.current;
-    if (!node) return;
-    const measure = () => document.documentElement.style.setProperty(
-      "--guild-navigation-height", Math.ceil(node.getBoundingClientRect().height) + "px",
-    );
-    measure();
-    const observer = new ResizeObserver(measure);
-    observer.observe(node);
-    return () => {
-      observer.disconnect();
-      document.documentElement.style.removeProperty("--guild-navigation-height");
-    };
-  }, [activeGroup]);
-  useLayoutEffect(() => {
-    const nav = submenu.current;
-    const selected = nav?.querySelector<HTMLElement>("[aria-current]");
-    if (nav && selected) {
-      nav.scrollLeft = selected.offsetLeft - (nav.clientWidth - selected.offsetWidth) / 2;
+  const section = path.startsWith("/character/")
+    ? "overview"
+    : sectionFromPath(path);
+  const current = groupForSection(section);
+  const [open, setOpen] = useState("");
+  const [mobile, setMobile] = useState(false);
+  const head = useRef<HTMLElement>(null);
+  const search = useRef<HTMLDivElement>(null);
+  function close() {
+    setOpen("");
+    setMobile(false);
+  }
+  useEffect(() => {
+    function outside(e: Event) {
+      if (e.target instanceof Node && !head.current?.contains(e.target))
+        close();
     }
-  }, [path]);
+    function escape(e: KeyboardEvent) {
+      if (e.key !== "Escape" || !head.current) return;
+      const button = head.current.querySelector<HTMLButtonElement>(
+        ".hall-section button[aria-expanded=true], .hall-tools button[aria-expanded=true]",
+      );
+      if (!button) return;
+      if (button.closest(".hall-section")) setOpen("");
+      else close();
+      button.focus();
+    }
+    document.addEventListener("pointerdown", outside);
+    document.addEventListener("focusin", outside);
+    document.addEventListener("keydown", escape);
+    window.addEventListener("hashchange", close);
+    return () => {
+      document.removeEventListener("pointerdown", outside);
+      document.removeEventListener("focusin", outside);
+      document.removeEventListener("keydown", escape);
+      window.removeEventListener("hashchange", close);
+    };
+  }, []);
+  useEffect(() => {
+    if (open === "search") search.current?.querySelector("input")?.focus();
+  }, [open]);
+  const toggle = (id: string) => setOpen((v) => (v === id ? "" : id));
   return (
     <>
-      <header className="guildhall" data-home={path === "/"} data-cover={cover}>
-        {scene.party && <div className="guildhall-welcome"><WelcomeArt party={scene.party} large /></div>}
-        <div className="guildhall-inner">
-          <a
-            className="guildhall-brand"
-            href={siteHref("/")}
-            aria-label="La Ganga · Portada"
-          >
+      <header
+        className="hall-head"
+        ref={head}
+        onClick={(e) => {
+          if (e.target instanceof Element && e.target.closest("a")) close();
+        }}
+      >
+        <div className="hall-bar">
+          <a href={siteHref("/")} className="hall-brand">
             <img
-              src={assetUrl("/guild/escudo-la-ganga.webp?v=estandarte")}
+              width={44}
+              height={44}
               alt=""
-              width="800"
-              height="800"
+              src={assetUrl("/guild/sello-la-ganga.png")}
             />
-            {path === "/" && <h1 className="sr-only">La Ganga</h1>}
+            La Ganga
           </a>
-        </div>
-        <p className="guildhall-caption">
-          {scene.date && (
-            <time dateTime={scene.date}>
-              {scene.date.split("-").reverse().join("/")}
-            </time>
-          )}
-          {scene.castPrefix}
-          {cast.map((name, i) => (
-            <Fragment key={name}>
-              {i > 0 && (i === cast.length - 1 ? scene.castJoiner ?? " y " : ", ")}
-              <a
-                href={siteHref(
-                  "/character/" + encodeURIComponent(scene.party?.members[i]?.id ?? coverMemberId(name)),
-                )}
-              >
-                {name}
-              </a>
-            </Fragment>
-          ))}{" "}
-          <CoverAction scene={scene} />
-        </p>
-      </header>
-      <div className="guild-navigation" ref={navigation}>
-      <div className="guild-nav-toolbar">
-      <nav aria-label="Navegación principal" className="guildhall-nav">
-        <div>
-          <a
-            href={siteHref("/")}
-            aria-current={path === "/" ? "page" : undefined}
+          <nav
+            className="guildhall-nav"
+            id="hall-sections"
+            data-mobile={mobile}
+            aria-label="Navegación principal"
           >
-            <GuildIcon name="keep" />
-            <span>Portada</span>
-          </a>
-          {archiveGroups.map((group) => {
-            const [id] = group.sections[0];
-            return (
-              <a
-                key={id}
-                href={siteHref(archivePath(id))}
-                aria-current={
-                  path === archivePath(id)
-                    ? "page"
-                    : activeGroup === group
-                      ? "location"
-                      : undefined
-                }
-              >
-                <GuildIcon name={guildSectionIcons[id]} />
-                <span>{group.label}</span>
-              </a>
-            );
-          })}
-        </div>
-      </nav>
-      <div className="guild-menu-switch" role="group" aria-label="Tipo de menú">
-        <a href={siteHref("/")} aria-current="location">Clásico</a>
-        <a href={assetUrl("/patio/")}><GuildIcon name="keep" size={18} />Patio</a>
-      </div>
-      </div>
-      {activeGroup && (
-        <div className="guildhall-subnav">
-          <nav className="archive-links" ref={submenu} aria-label={"Apartados de " + activeGroup.label}>
-            {activeGroup.sections.map(([id, label]) => (
-              <a key={id} href={siteHref(archivePath(id))}
-                aria-current={section === id ? "page" : undefined}>
-                <GuildIcon name={guildSectionIcons[id]} size={19} /> {label}
-              </a>
-            ))}
+            <a
+              href={siteHref("/")}
+              aria-current={path === "/" ? "page" : undefined}
+            >
+              Inicio
+            </a>
+            {archiveGroups.map((group) => {
+              const [first] = group.sections[0];
+              const active = current === group,
+                shown = open === first;
+              return (
+                <div key={first} className="hall-section" data-active={active}>
+                  {first === "raids" && (
+                    <a
+                      className="hall-direct"
+                      aria-current={section === "raids" ? "page" : undefined}
+                      href={siteHref(archivePath("raids"))}
+                      title="Abrir planificador"
+                    >
+                      Raids
+                    </a>
+                  )}
+                  <button
+                    onClick={() => toggle(first)}
+                    aria-label={
+                      first === "raids" ? "Apartados de raids" : undefined
+                    }
+                    aria-expanded={shown}
+                    aria-controls={"hall-" + first}
+                  >
+                    {first !== "raids" && group.label}
+                    <ChevronDown size={15} />
+                  </button>
+                  <div
+                    className="hall-links"
+                    id={"hall-" + first}
+                    hidden={!shown}
+                  >
+                    {group.sections.map(([id, label]) => (
+                      <a
+                        href={siteHref(archivePath(id))}
+                        key={id}
+                        aria-current={id === section ? "page" : undefined}
+                      >
+                        <GuildIcon name={guildSectionIcons[id]} size={21} />
+                        {label}
+                      </a>
+                    ))}
+                  </div>
+                </div>
+              );
+            })}
           </nav>
+          <div className="hall-tools">
+            <button
+              aria-label="Buscar personaje"
+              aria-expanded={open === "search"}
+              aria-controls="hall-search"
+              onClick={() => {
+                setMobile(false);
+                toggle("search");
+              }}
+            >
+              <Search size={20} />
+            </button>
+            <a href={assetUrl("/patio/")}>
+              El Patio <ArrowUpRight size={16} />
+            </a>
+            <button
+              className="hall-menu"
+              aria-label="Menú"
+              aria-expanded={mobile}
+              aria-controls="hall-sections"
+              onClick={() => {
+                setOpen("");
+                setMobile(!mobile);
+              }}
+            >
+              {mobile ? <X size={21} /> : <Menu size={21} />}
+            </button>
+          </div>
+          <div
+            className="hall-search"
+            id="hall-search"
+            hidden={open !== "search"}
+            ref={search}
+          >
+            {open === "search" && (
+              <HomeMemberSearch
+                members={(members ?? []).filter(isCurrentMember)}
+              />
+            )}
+          </div>
         </div>
-      )}
-      </div>
+      </header>
+      {path === "/" && members && <Cover members={members} initial={cover} />}
       {children}
       <footer>
         <a className="footer-brand" href={siteHref("/")}>

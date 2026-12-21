@@ -146,16 +146,22 @@ function NewsEntry({
 export function LatestHeadlines({ events, members }: { events: Activity[]; members: Member[] }) {
   const latest: Activity[] = [];
   const seen = new Set<string>();
-  for (const e of events) {
+  // Lead with milestones in the current week, one headline per player.
+  const cutoff=Date.parse(events[0]?.at ?? "")-7*86400000;
+  const priority=events.filter(e=>Date.parse(e.at)>=cutoff&&(
+    ["join","trophy","logs","collections"].includes(e.kind)||
+    (e.metric==="level"&&/\b60\b/.test(e.text))));
+  for (const e of [...priority,...events]) {
+    if(latest.some(item=>item.characterId===e.characterId))continue;
     const key = e.kind === "overtake" ? e.at + "/" + e.characterId : e.id;
     if (seen.has(key)) continue;
     seen.add(key);
     latest.push(e);
     if (latest.length === 3) break;
   }
-  return <section className="news-paper latest-headlines" aria-labelledby="latest-title">
+  return <section className="latest-headlines" aria-labelledby="latest-title">
     <header>
-      <h2 id="latest-title" className="paper-title">Últimos titulares</h2>
+      <h2 id="latest-title" className="paper-title">En la hermandad</h2>
       <a href={siteHref(archivePath("news"))}>Leer El Heraldo →</a>
     </header>
     {latest.length ? <ul>{latest.map(e => {
@@ -178,7 +184,7 @@ export function LatestHeadlines({ events, members }: { events: Activity[]; membe
       }
       return <li key={e.id} data-story={e.id}><a href={siteHref(href)}>
         <GuildIcon name={categoryIcons[categoryOf(e)]} size={22}/>
-        <span>{title.replace(/ desde el último registro\.|\. \d+ niveles? más para la historia\./, "").replace(/\b1 puntos\b/g, "1 punto")}</span>
+        <span>{title.replace(/ desde el último registro\.|\. \d+ niveles? más para la historia\./, "").replace(/\b1 puntos\b/g, "1 punto").replace(/\b1 muertes honorables\b/g, "1 muerte honorable")}</span>
         <time dateTime={e.at}>{new Date(e.at).toLocaleDateString("es-ES", {day:"numeric",month:"short",timeZone:"UTC"})}</time>
       </a></li>;
     })}</ul>

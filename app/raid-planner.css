@@ -1,4 +1,4 @@
-.archive:has(.raid-planner) {scroll-margin-top: 132px}
+.archive:has(.raid-planner) {scroll-margin-top: calc(var(--guild-navigation-height,64px) + 16px)}
 .raid-planner {
   --line: #604b31; --muted: #cebda6; --gold: #f9d18c;
   color: #f0e2cf; font: 15px/1.45 var(--reading); color-scheme: dark;
@@ -31,7 +31,7 @@
   .rp-layout {display:grid;align-items:start;gap:20px;grid-template-columns:clamp(264px,24vw,316px) minmax(0,1fr)}
   .rp-board,.rp-roster,.rp-party {min-width:0}
   .rp-panel,.rp-modal {border:1px solid var(--line);border-radius:6px;background:#282119;box-shadow:inset 0 0 0 3px #1c1711,0 6px 16px #10090426}
-  .rp-roster {padding:16px;display:grid;gap:10px;position:sticky;top:118px}
+  .rp-roster {padding:16px;display:grid;gap:10px;position:sticky;top:calc(var(--guild-navigation-height,64px) + 12px)}
   .rp-roster h3 small {font-weight:400}
   .rp-search,.rp-dest,.rp-help,.rp-check {display:flex;gap:8px;align-items:center}
   .rp-search input {width:100%;padding:0;outline:0;background:none;border:0;min-width:0}

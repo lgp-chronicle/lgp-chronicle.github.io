@@ -18,7 +18,7 @@ import { CoverAction } from "@/components/cover-action";
 
 import { galleryCategories, galleryCategory } from "@/lib/gallery-categories";
 
-function original(id: string) {
+export function original(id: string) {
   const file = welcomePaintings[id]?.art ?? (id === "mapa" ? "sala-de-la-ganga" : id);
   return new URL(`../app/art/${file}.webp`, import.meta.url).href;
 }
@@ -62,7 +62,7 @@ function ShareScene({ id }: { id: string }) {
   );
 }
 
-function Caption({
+export function Caption({
   scene,
   members,
   currentMember,
