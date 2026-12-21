@@ -8,9 +8,11 @@ import { classNames } from "./types.ts";
 import { campItems, campOptions, recommendCamp } from "./raid-camp.ts";
 import {
   coverage,
+  situationalUse,
   specLabel,
   type Spell,
   type Buff,
+  type BuffPriority,
   type Raider,
   type Pick,
 } from "./raid-plan.ts";
@@ -148,18 +150,46 @@ export function SpellButton({
   );
 }
 
-export function BuffList({
+export function BuffSection({
+  team,
+  groups,
+  priority,
+  missing,
+}: {
+  team: Raider[];
+  groups: number[];
+  priority: BuffPriority;
+  missing: boolean;
+}) {
+  const filters = { team, priority, missing };
+  return (
+    <>
+      <BuffList {...filters} scope="raid" />
+      <div className="rp-columns rp-groups">
+        {groups.map((g) => (
+          <BuffList key={g} {...filters} scope="group" group={g} />
+        ))}
+      </div>
+      <BuffList {...filters} scope="class" />
+    </>
+  );
+}
+
+function BuffList({
   team,
   scope,
   group = 0,
   missing,
+  priority,
 }: {
   team: Raider[];
   scope: Buff["scope"];
   group?: number;
   missing: boolean;
+  priority: BuffPriority;
 }) {
-  const rows = coverage(team, scope, group);
+  const rows = coverage(team, scope, group, priority);
+  if (!rows.length) return null;
   const shown = rows.filter((r) => !missing || !r.sources.length);
   const heading =
     scope === "group"
@@ -168,7 +198,14 @@ export function BuffList({
         ? "Bendiciones por clase"
         : "Toda la raid";
   return (
-    <section className={"rp-buffs rp-" + scope} aria-label={heading}>
+    <section
+      className={"rp-buffs rp-" + scope}
+      aria-label={
+        heading +
+        " · " +
+        (priority === "important" ? "Importantes" : "Circunstanciales")
+      }
+    >
       <div className="rp-line">
         <h4>{heading}</h4>
         <small>
@@ -194,6 +231,9 @@ export function BuffList({
               <SpellButton name={b.name}>
                 <span className="rp-description">
                   <strong>{b.name}</strong>
+                  {situationalUse[b.name] && (
+                    <small className="rp-use">{situationalUse[b.name]}</small>
+                  )}
                   <small>
                     {has ? sources.map((c) => c.name).join(", ") : need}
                   </small>
@@ -212,7 +252,7 @@ export function BuffList({
           );
         })}
       </ul>
-      {!shown.length && <p>No falta ningún buff.</p>}
+      {!shown.length && <p>Todos cubiertos en esta lista.</p>}
     </section>
   );
 }

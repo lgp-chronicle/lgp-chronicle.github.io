@@ -57,6 +57,31 @@ export type Plans = Record<Raid, Pick[]>;
 export const emptyPlans = (): Plans => ({ barrow: [], hyjal: [], onyxia: [] });
 
 export type Spell = keyof typeof spells;
+// Priority is independent of reach. Keep the recommended use next to each
+// situational spell so the planner can explain when to bring it.
+export const situationalUse: Partial<Record<Spell, string>> = {
+  "Aspect of the Pack": "Desplazamientos entre combates",
+  "Aspect of the Wild": "Daño de Naturaleza",
+  "Nature Resistance Totem": "Daño de Naturaleza",
+  "Fire Resistance Aura": "Daño de Fuego",
+  "Fire Resistance Totem": "Daño de Fuego",
+  "Frost Resistance Aura": "Daño de Escarcha",
+  "Frost Resistance Totem": "Daño de Escarcha",
+  "Shadow Resistance Aura": "Daño de las Sombras",
+  "Prayer of Shadow Protection": "Daño de las Sombras",
+  "Tremor Totem": "Miedo, sueño o embelesamiento",
+  "Grounding Totem": "Hechizos dirigidos a un aliado",
+  "Windwall Totem": "Ataques a distancia",
+  "Stoneskin Totem": "Golpes físicos frecuentes",
+  "Concentration Aura": "Lanzamientos bajo daño continuo",
+  "Retribution Aura": "Varios enemigos golpeando al grupo",
+  "Healing Stream Totem": "Daño sostenido al grupo",
+  "Flametongue Totem": "Alternativa de daño de Fuego para melees",
+};
+export type BuffPriority = "important" | "situational";
+export const buffPriority = (name: Spell): BuffPriority =>
+  situationalUse[name] ? "situational" : "important";
+
 export type Buff = {
   name: Spell;
   cls: number;
@@ -276,22 +301,31 @@ export function providers(team: Raider[], b: Buff, group: number) {
       return false;
     if (b.pet) return c.companion === b.name;
     if (!b.spec || b.spec === c.spec) return true;
-    // Keep an actual secondary talent (e.g. Rast or Alexion) only on the armory build.
-    const talent = b.talent;
-    return (
-      !!talent &&
-      c.armory === c.spec &&
-      c.known.some(
-        (t) =>
-          talent.ids.includes(t.spellId) ||
-          talent.match.test(searchable(t.name)),
-      )
-    );
+    return !!secondaryTalent(c, b);
   });
 }
-export function coverage(team: Raider[], scope: Buff["scope"], group = 0) {
+// Use the learned talent's own name and the same predicate in the roster
+// and coverage views. A planned respec replaces the armory build.
+export function secondaryTalent(c: Raider, b: Buff) {
+  const talent = b.talent;
+  if (!talent || c.cls !== b.cls || c.armory !== c.spec || b.spec === c.spec)
+    return;
+  return c.known.find(
+    (t) =>
+      talent.ids.includes(t.spellId) || talent.match.test(searchable(t.name)),
+  );
+}
+export function coverage(
+  team: Raider[],
+  scope: Buff["scope"],
+  group = 0,
+  priority?: BuffPriority,
+) {
   return buffs
-    .filter((b) => b.scope === scope)
+    .filter(
+      (b) =>
+        b.scope === scope && (!priority || buffPriority(b.name) === priority),
+    )
     .map((b) => ({ b, sources: providers(team, b, group) }))
     .sort(
       (a, b) =>

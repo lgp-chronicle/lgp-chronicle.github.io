@@ -8,6 +8,8 @@ import {
   candidates,
   assign,
   setSpec,
+  secondaryTalent,
+  situationalUse,
   coverage,
   specializations,
   petFor,
@@ -189,6 +191,56 @@ test("Rast's secondary Mana Tide is available on his actual build, not carried a
     assert.equal(check(team, "Mana Tide Totem", 1).length, n);
     assert.equal(check(team, "Mana Tide Totem", 0).length, 0);
     assert.equal(check(team, "Windfury Totem", 0).length, 1);
+  }
+});
+test("Priorities partition all 38 spells, preserving scope and available-first ordering", () => {
+  const team = candidates([
+    member(2, "Sagrado"),
+    member(3, "Puntería"),
+    member(7, "Mejora"),
+  ]).map((c, i) => at(c, i));
+  const categorized = [];
+  for (const scope of ["raid", "group", "class"]) {
+    for (const priority of ["important", "situational"]) {
+      const rows = coverage(team, scope, 0, priority);
+      const present = rows.map((r) => !!r.sources.length);
+      assert.deepEqual(present, present.slice().sort().reverse());
+      for (const { b } of rows) {
+        assert.equal(!!situationalUse[b.name], priority === "situational");
+        categorized.push(b.name);
+      }
+    }
+  }
+  assert.deepEqual(categorized.sort(), Object.keys(spells).sort());
+  assert.ok(coverage(team, "class", 0, "important").length === 3);
+  assert.equal(coverage(team, "class", 0, "situational").length, 0);
+});
+test("Alexion provides a raid-wide important aura and a situational aspect only to his group", () => {
+  const hunter = member(3, "Dominio de bestias");
+  hunter.data.talents = [
+    { name: "Aura de disparo certero", spellId: 1299346, rank: 1 },
+  ];
+  const [c] = candidates([hunter]);
+  const team = [at(c, 5)];
+  const aura = coverage(team, "raid", 0, "important").find(
+    (r) => r.b.name === "Trueshot Aura",
+  );
+  assert.equal(aura.sources[0].id, c.id);
+  assert.equal(
+    secondaryTalent(team[0], aura.b).name,
+    "Aura de disparo certero",
+  );
+  assert.equal(
+    secondaryTalent(at(c, 5, { spec: "Supervivencia" }), aura.b),
+    undefined,
+  );
+  for (const g of [0, 1]) {
+    const important = coverage(team, "group", g, "important");
+    assert.ok(!important.some((r) => r.b.name === "Aspect of the Pack"));
+    const aspect = coverage(team, "group", g, "situational").find(
+      (r) => r.b.name === "Aspect of the Pack",
+    );
+    assert.equal(aspect.sources.length, g);
   }
 });
 test("All 27 specs have a local icon. Every buff has one Forever spell, icon and readable fallback", () => {

@@ -14,7 +14,7 @@ import {
 import { searchable } from "../lib/guild-navigation.ts";
 import { assetUrl } from "../lib/public-settings.ts";
 import { campOptions, recommendCamp } from "./raid-camp.ts";
-import { BuffList, CampPanel, SpellButton } from "./raid-buffs.tsx";
+import { BuffSection, CampPanel, SpellButton } from "./raid-buffs.tsx";
 import { specIcons } from "./composition-icons.ts";
 import { classNames, classColors, type Member } from "./types.ts";
 import {
@@ -22,17 +22,18 @@ import {
   blessingFor,
   blessings,
   buffs,
+  coverage,
   candidates,
   cleanPlan,
   emptyPlans,
   groupOf,
   move,
   player,
-  providers,
   raids,
   roles,
   petFor,
   paladinOrder,
+  secondaryTalent,
   setSpec,
   specializations,
   specLabel,
@@ -76,6 +77,26 @@ function Portrait({ c }: { c: Candidate }) {
       title={classNames[c.cls] + " · " + specLabel(c.spec)}
     />
   );
+}
+function SecondaryBuffs({
+  c,
+  detailed = false,
+}: {
+  c: Raider;
+  detailed?: boolean;
+}) {
+  return buffs.map((b) => {
+    const learned = secondaryTalent(c, b);
+    if (!learned) return null;
+    const origin =
+      b.spec + " · " + (b.scope === "raid" ? "Toda la raid" : "Solo su grupo");
+    return (
+      <small className="rp-secondary" key={b.name} title={origin}>
+        {learned.name}
+        {detailed && " · " + origin}
+      </small>
+    );
+  });
 }
 function Modal({
   title,
@@ -305,7 +326,9 @@ export function RaidPlanner({ members }: { members: Member[] }) {
   const team = plan.map((p) => assign(p, roster.find((c) => c.id === p.id)!));
   const ready = team.filter((c) => c.level === 60);
   const localBuffs = groups.map((g) =>
-    buffs.filter((b) => b.scope === "group" && providers(team, b, g).length),
+    coverage(team, "group", g, "important")
+      .filter((row) => row.sources.length)
+      .map((row) => row.b),
   );
   const openSlots = size - team.length;
   const eligible = new Set(
@@ -437,6 +460,7 @@ export function RaidPlanner({ members }: { members: Member[] }) {
               {c.spec !== c.armory ? " *" : ""}
               {c.level < 60 && <em> · Nv. {c.level}</em>}
             </small>
+            <SecondaryBuffs c={c} />
           </span>
           <Settings2 size={16} />
         </button>
@@ -603,6 +627,7 @@ export function RaidPlanner({ members }: { members: Member[] }) {
                               setDrafts({ ...drafts, [raid + c.id]: spec })
                             }
                           />
+                          <SecondaryBuffs c={c} />
                           {alt && <small>Ya va {alt.name}</small>}
                         </div>
                         <button
@@ -692,7 +717,7 @@ export function RaidPlanner({ members }: { members: Member[] }) {
                     {range(5).map((i) => slot(g * 5 + i))}
                     {team.some((r) => groupOf(r.slot) === g) && (
                       <div className="rp-local">
-                        <b>Buffs de grupo</b>
+                        <b>Buffs importantes del grupo</b>
                         {localBuffs[g].length ? (
                           localBuffs[g].map((b) => (
                             <SpellButton compact name={b.name} key={b.name} />
@@ -741,20 +766,28 @@ export function RaidPlanner({ members }: { members: Member[] }) {
               Pasa el cursor por un buff o tócalo para ver su efecto. La llama
               muestra una alternativa de hoguera.
             </p>
-            <div className="rp-columns rp-groups">
-              {groups.map((g) => (
-                <BuffList
-                  key={g}
-                  team={team}
-                  scope="group"
-                  group={g}
-                  missing={missing}
-                />
-              ))}
-            </div>
-            <BuffList team={team} scope="raid" missing={missing} />
-            <BuffList team={team} scope="class" missing={missing} />
-            <BlessingGrid team={team} plan={plan} update={update} />
+            <section className="rp-important" aria-label="Buffs importantes">
+              <h3>Importantes</h3>
+              <BuffSection
+                team={team}
+                groups={groups}
+                priority="important"
+                missing={missing}
+              />
+              <BlessingGrid team={team} plan={plan} update={update} />
+            </section>
+            <details className="rp-situational">
+              <summary>
+                Circunstanciales <small>Resistencias, control y utilidad</small>
+              </summary>
+              <p>Elige según el encuentro. Estos buffs se cuentan aparte.</p>
+              <BuffSection
+                team={team}
+                groups={groups}
+                priority="situational"
+                missing={missing}
+              />
+            </details>
           </div>
         </div>
       </div>
@@ -766,6 +799,7 @@ export function RaidPlanner({ members }: { members: Member[] }) {
             Nivel {selectedRaider.level} · Armería ·{" "}
             {specLabel(selectedRaider.armory)}
           </p>
+          <SecondaryBuffs c={selectedRaider} detailed />
           <div className="rp-fields">
             <label>
               Especialización
