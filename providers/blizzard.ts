@@ -1,3 +1,4 @@
+import { legacyProgress, raidEncounters } from "./legacy";
 import type { CharacterConfig } from "../config/characters";
 import { guildConfig } from "../config/characters";
 import type { Profile, Talent } from "../features/types";
@@ -290,16 +291,19 @@ export async function blizzard(
       "achievements",
       "/achievements",
       (j) => {
-        if (Array.isArray(j.achievements))
+        if (Array.isArray(j.achievements)) {
+          data.legacyRaids = legacyProgress(j.achievements);
           data.achievements = j.achievements
             .map((x: any) => name(x.achievement))
             .filter((x: unknown): x is string => typeof x === "string");
+        }
       },
     ],
     [
       "encounters",
       "/encounters/raids",
       (j) => {
+        assign("raidEncounters", raidEncounters(j));
         if (Array.isArray(j.expansions)) {
           const raids = j.expansions.flatMap((x: any) => x.instances ?? []);
           const kills = raids

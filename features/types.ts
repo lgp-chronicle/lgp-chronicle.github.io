@@ -40,7 +40,24 @@ export type Talent = {
 export type Profession = { name: string; skill?: number; max?: number };
 export type CollectionKind = "mounts" | "pets";
 export type Collectible = { id: number; name: string; image?: string; family?: string };
+export type LegacyProgress = {
+  id?: number;
+  name?: string;
+  done?: boolean;
+  at?: string;
+  amount?: number;
+  criteria: { id?: number; name?: string; done?: boolean; amount?: number; at?: string }[];
+};
+export type RaidEncounter = {
+  name: string;
+  id?: number;
+  instance?: string;
+  count: number;
+  last?: string;
+};
 export type Profile = {
+  legacyRaids?: LegacyProgress[];
+  raidEncounters?: RaidEncounter[];
   collections?: Partial<Record<CollectionKind, Collectible[]>>;
   collectionCatalogues?: Partial<Record<CollectionKind, number[]>>;
   armoryVerified?: boolean;

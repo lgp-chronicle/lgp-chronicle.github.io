@@ -332,3 +332,32 @@ test("Unchanged stale PvP measurements are not fresh observations", () => {
   assert.equal(measurements(m, "honorableKills").length, 1);
   assert.equal(measurements(m, "honorableKills")[0].at, "2026-09-20T00:00:00Z");
 });
+
+test("Raid Legacy keeps criteria, separates identical titles and never treats presence as completion", async () => {
+  const saved = globalThis.fetch;
+  globalThis.fetch = async input => {
+    const url = String(input);
+    if (url.endsWith("/token")) return response({ access_token: "TEST-ONLY", expires_in: 3600 });
+    if (url.includes("/achievements?")) return response({ achievements: [
+      { achievement:{ id:62035, name:"Conqueror of the Deeps" }, criteria:{is_completed:false, child_criteria:[{id:12, is_completed:true},{id:15, is_completed:false}]} },
+      { achievement:{ id:64020, name:"Conqueror of the Deeps" } },
+      { achievement:{ id:64030, name:"Conqueror of the Lair" }, completed_timestamp:1797800000000 },
+      { achievement:{ id:33, name:"Explore Mount Hyjal" } },
+    ]});
+    if (url.includes("/encounters/raids?")) return response({expansions:[{instances:[{instance:{name:"Barrow Deeps"}, modes:[{progress:{encounters:[
+      {encounter:{name:"Chillhowl",id:40},completed_count:2},
+      {encounter:{name:"Sonya Darkhallow",id:41},completed_count:0}
+    ]}}]}]}]});
+    return response({ name:config.name, achievements:{href:"test"}, encounters:{href:"test"} });
+  };
+  try {
+    const { data } = await blizzard(config,env,{});
+    assert.equal(data.achievements?.length,4);
+    assert.deepEqual(data.legacyRaids?.map(a=>a.id),[62035,64020,64030]);
+    assert.deepEqual(data.legacyRaids?.[0].criteria.map(c=>c.done),[true,false]);
+    assert.equal(data.legacyRaids?.[0].done,false);
+    assert.equal(data.legacyRaids?.[1].done,undefined);
+    assert.equal(data.legacyRaids?.[2].at,new Date(1797800000000).toISOString());
+    assert.deepEqual(data.raidEncounters?.map(r=>r.name),["Chillhowl"]);
+  } finally { globalThis.fetch=saved; }
+});
