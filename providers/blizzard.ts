@@ -1,4 +1,4 @@
-import { legacyProgress, raidEncounters } from "./legacy";
+import { legacyProgress, raidEncounters, nameCriteria } from "./legacy";
 import type { CharacterConfig } from "../config/characters";
 import { guildConfig } from "../config/characters";
 import type { Profile, Talent } from "../features/types";
@@ -376,6 +376,16 @@ export async function blizzard(
         break;
       }
     }
+  }
+  if (!retryAfter && data.legacyRaids && data.resourceTimes?.achievements === now) {
+    await nameCriteria(data.legacyRaids, old.legacyRaids ?? [], c.region, async id => {
+      const url = new URL(`https://${c.region}.api.blizzard.com/data/wow/achievement/${id}`);
+      url.searchParams.set("namespace", `static-forever-${c.region}`);
+      url.searchParams.set("locale", "en_US");
+      const result = await request(url.href, { headers: { Authorization: `Bearer ${auth}` } });
+      const definition = await result.json() as Json;
+      return definition.id === id ? definition : {};
+    });
   }
   return { data, errors, success: true, retryAfter };
 }

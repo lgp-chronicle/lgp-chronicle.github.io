@@ -338,6 +338,7 @@ test("Raid Legacy keeps criteria, separates identical titles and never treats pr
   globalThis.fetch = async input => {
     const url = String(input);
     if (url.endsWith("/token")) return response({ access_token: "TEST-ONLY", expires_in: 3600 });
+    if (url.includes("/data/wow/achievement/62035?")) return response({id:62035,criteria:{child_criteria:[{id:15,description:"Sonya Darkhallow"},{id:12,description:"Chillhowl"}]}});
     if (url.includes("/achievements?")) return response({ achievements: [
       { achievement:{ id:62035, name:"Conqueror of the Deeps" }, criteria:{is_completed:false, child_criteria:[{id:12, is_completed:true},{id:15, is_completed:false}]} },
       { achievement:{ id:64020, name:"Conqueror of the Deeps" } },
@@ -356,6 +357,7 @@ test("Raid Legacy keeps criteria, separates identical titles and never treats pr
     assert.deepEqual(data.legacyRaids?.map(a=>a.id),[62035,64020,64030]);
     assert.deepEqual(data.legacyRaids?.[0].criteria.map(c=>c.done),[true,false]);
     assert.equal(data.legacyRaids?.[0].done,false);
+    assert.deepEqual(data.legacyRaids?.[0].criteria.map(c=>c.name),["Chillhowl","Sonya Darkhallow"]);
     assert.equal(data.legacyRaids?.[1].done,undefined);
     assert.equal(data.legacyRaids?.[2].at,new Date(1797800000000).toISOString());
     assert.deepEqual(data.raidEncounters?.map(r=>r.name),["Chillhowl"]);

@@ -82,3 +82,48 @@ export function raidEncounters(response: Row): RaidEncounter[] | undefined {
     ),
   );
 }
+
+// Character achievements only return numeric criteria in Forever. The game
+// data endpoint can supply the corresponding labels. Share one lookup across
+// the entire sync, and keep known labels if game data is temporarily down.
+export function criterionNames(definition: Row) {
+  const values = new Map<number, string>();
+  function visit(c: Row) {
+    if (!c || typeof c !== "object") return;
+    const id = idOf(c.id);
+    const description = label(c.description) ?? label(c.name);
+    if (id && description) values.set(id, description);
+    for (const child of c.child_criteria ?? c.criteria ?? []) visit(child);
+  }
+  if (Array.isArray(definition.criteria)) definition.criteria.forEach(visit);
+  else visit(definition.criteria);
+  return values;
+}
+const catalogues = new Map<string, Promise<Map<number, string>>>();
+export async function nameCriteria(
+  progress: LegacyProgress[],
+  previous: LegacyProgress[],
+  region: string,
+  fetchDefinition: (id: number) => Promise<Row>,
+) {
+  for (const achievement of progress) {
+    const { id, criteria } = achievement;
+    if (!id || !trackedIds.has(id) || !criteria.length) continue;
+    const old = previous.find((a) => a.id === id);
+    for (const c of criteria) {
+      if (c.id && !c.name)
+        c.name = old?.criteria.find((o) => o.id === c.id)?.name;
+    }
+    if (criteria.every((c) => !c.id || c.name)) continue;
+    const key = region + "/" + id;
+    let pending = catalogues.get(key);
+    if (!pending) {
+      pending = fetchDefinition(id)
+        .then(criterionNames)
+        .catch(() => new Map<number, string>());
+      catalogues.set(key, pending);
+    }
+    const names = await pending;
+    for (const c of criteria) if (c.id && !c.name) c.name = names.get(c.id);
+  }
+}
