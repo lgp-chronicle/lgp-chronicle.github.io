@@ -1,0 +1,230 @@
+{
+  "Battle Shout": {
+    "id": 25289,
+    "icon": "ability_warrior_battleshout",
+    "details": "10 de ira",
+    "effect": "+140 de poder de ataque cuerpo a cuerpo en 20 m durante 3 min."
+  },
+  "Trueshot Aura": {
+    "id": 20906,
+    "icon": "ability_trueshot",
+    "details": "525 de maná",
+    "effect": "+90 de poder de ataque a distancia en 45 m durante 30 min."
+  },
+  "Furious Howl": {
+    "id": 24597,
+    "icon": "ability_hunter_pet_wolf",
+    "details": "60 de enfoque · Reutilización de 30 s",
+    "effect": "El lobo otorga +84 de poder de ataque cuerpo a cuerpo en un radio de 15 m durante 1 min."
+  },
+  "Aspect of the Wild": {
+    "id": 20190,
+    "icon": "spell_nature_protectionformnature",
+    "details": "115 de maná",
+    "effect": "+60 de resistencia a la Naturaleza en 30 m. Solo puede haber un aspecto activo."
+  },
+  "Leader of the Pack": {
+    "id": 17007,
+    "icon": "spell_nature_unyeildingstamina",
+    "details": "Forma felina, de oso u oso temible",
+    "effect": "+3 % de probabilidad de crítico en 45 m."
+  },
+  "Moonkin Aura": {
+    "id": 24907,
+    "icon": "spell_nature_moonglow",
+    "details": "Forma de lechúcico lunar",
+    "effect": "+3 % de probabilidad de crítico."
+  },
+  "Gift of the Wild": {
+    "id": 21850,
+    "icon": "spell_nature_regeneration",
+    "details": "1200 de maná · Alcance de 40 m",
+    "effect": "+385 de armadura, +16 a las estadísticas y +27 a las resistencias durante 1 h."
+  },
+  "Strength of Earth Totem": {
+    "id": 25361,
+    "icon": "spell_nature_earthbindtotem",
+    "details": "275 de maná · Tierra",
+    "effect": "+53 de fuerza en 30 m durante 5 min."
+  },
+  "Grace of Air Totem": {
+    "id": 25359,
+    "icon": "spell_nature_invisibilitytotem",
+    "details": "310 de maná · Aire",
+    "effect": "+89 de agilidad en 30 m durante 5 min."
+  },
+  "Windfury Totem": {
+    "id": 10614,
+    "icon": "spell_nature_windfury",
+    "details": "250 de maná · Aire",
+    "effect": "Cada golpe de la mano derecha tiene un 20 % de probabilidad de dar un ataque extra con 246 de poder de ataque adicional. Radio de 30 m durante 5 min."
+  },
+  "Flametongue Totem": {
+    "id": 16387,
+    "icon": "spell_nature_guardianward",
+    "details": "275 de maná · Fuego",
+    "effect": "Añade daño de Fuego a los golpes del arma principal. Las armas lentas hacen más daño por golpe. Radio de 30 m durante 5 min."
+  },
+  "Fire Resistance Totem": {
+    "id": 10538,
+    "icon": "spell_fireresistancetotem_01",
+    "details": "180 de maná · Agua",
+    "effect": "+60 de resistencia al Fuego en 30 m durante 5 min."
+  },
+  "Frost Resistance Totem": {
+    "id": 10479,
+    "icon": "spell_frostresistancetotem_01",
+    "details": "180 de maná · Fuego",
+    "effect": "+60 de resistencia a la Escarcha en 30 m durante 5 min."
+  },
+  "Nature Resistance Totem": {
+    "id": 10601,
+    "icon": "spell_nature_natureresistancetotem",
+    "details": "180 de maná · Aire",
+    "effect": "+60 de resistencia a la Naturaleza en 30 m durante 5 min."
+  },
+  "Fire Resistance Aura": {
+    "id": 19900,
+    "icon": "spell_fire_sealoffire",
+    "details": "Aura de paladín",
+    "effect": "+60 de resistencia al Fuego en 30 m. Un aura por paladín."
+  },
+  "Frost Resistance Aura": {
+    "id": 19898,
+    "icon": "spell_frost_wizardmark",
+    "details": "Aura de paladín",
+    "effect": "+60 de resistencia a la Escarcha en 30 m. Un aura por paladín."
+  },
+  "Shadow Resistance Aura": {
+    "id": 19896,
+    "icon": "spell_shadow_sealofkings",
+    "details": "Aura de paladín",
+    "effect": "+60 de resistencia a las Sombras en 30 m. Un aura por paladín."
+  },
+  "Arcane Brilliance": {
+    "id": 23028,
+    "icon": "spell_holy_arcaneintellect",
+    "details": "3400 de maná · Alcance de 40 m",
+    "effect": "+31 de intelecto durante 1 h."
+  },
+  "Prayer of Fortitude": {
+    "id": 21564,
+    "icon": "spell_holy_prayeroffortitude",
+    "details": "3400 de maná · Alcance de 40 m",
+    "effect": "+70 de aguante durante 1 h."
+  },
+  "Prayer of Spirit": {
+    "id": 27681,
+    "icon": "spell_holy_prayerofspirit",
+    "details": "1940 de maná · Alcance de 40 m",
+    "effect": "+40 de espíritu durante 1 h."
+  },
+  "Prayer of Shadow Protection": {
+    "id": 27683,
+    "icon": "spell_holy_prayerofshadowprotection",
+    "details": "1300 de maná · Alcance de 40 m",
+    "effect": "+60 de resistencia a las Sombras durante 20 min."
+  },
+  "Greater Blessing of Kings": {
+    "id": 25898,
+    "icon": "spell_magic_greaterblessingofkings",
+    "details": "150 de maná · Alcance de 40 m",
+    "effect": "+10 % a todas las estadísticas durante 1 h para los miembros de la clase elegida."
+  },
+  "Greater Blessing of Might": {
+    "id": 25916,
+    "icon": "spell_holy_greaterblessingofkings",
+    "details": "260 de maná · Alcance de 40 m",
+    "effect": "+133 de poder de ataque cuerpo a cuerpo durante 1 h para los miembros de la clase elegida."
+  },
+  "Greater Blessing of Wisdom": {
+    "id": 25918,
+    "icon": "spell_holy_greaterblessingofwisdom",
+    "details": "250 de maná · Alcance de 40 m",
+    "effect": "Restaura 40 de maná cada 5 s durante 1 h para los miembros de la clase elegida."
+  },
+  "Devotion Aura": {
+    "id": 10293,
+    "icon": "spell_holy_devotionaura",
+    "details": "Aura de paladín",
+    "effect": "+735 de armadura para el grupo en 30 m. Un aura por paladín."
+  },
+  "Retribution Aura": {
+    "id": 10301,
+    "icon": "spell_holy_auraoflight",
+    "details": "Aura de paladín",
+    "effect": "Devuelve 20 de daño Sagrado a quien golpee a un miembro del grupo en 30 m. Un aura por paladín."
+  },
+  "Concentration Aura": {
+    "id": 19746,
+    "icon": "spell_holy_mindsooth",
+    "details": "Aura de paladín",
+    "effect": "35 % de probabilidad de evitar interrupciones al recibir daño en 30 m. Un aura por paladín."
+  },
+  "Blood Pact": {
+    "id": 11767,
+    "icon": "spell_shadow_bloodboil",
+    "details": "Diablillo",
+    "effect": "+54 de aguante para el grupo."
+  },
+  "Mana Spring Totem": {
+    "id": 10497,
+    "icon": "spell_nature_manaregentotem",
+    "details": "100 de maná · Agua",
+    "effect": "Recupera 10 de maná cada 2 s en un radio de 30 m durante 5 min."
+  },
+  "Mana Tide Totem": {
+    "id": 17359,
+    "icon": "spell_frost_summonwaterelemental",
+    "details": "30 de maná · Agua · Reutilización de 5 min",
+    "effect": "Recupera 246 de maná cada 3 s en un radio de 30 m durante 12 s."
+  },
+  "Healing Stream Totem": {
+    "id": 10463,
+    "icon": "inv_spear_04",
+    "details": "80 de maná · Agua",
+    "effect": "Recupera 11 de salud cada 2 s en un radio de 30 m durante 5 min."
+  },
+  "Stoneskin Totem": {
+    "id": 10408,
+    "icon": "spell_nature_stoneskintotem",
+    "details": "210 de maná · Tierra",
+    "effect": "Reduce en 30 el daño físico recibido en un radio de 30 m durante 5 min."
+  },
+  "Windwall Totem": {
+    "id": 15112,
+    "icon": "spell_nature_earthbind",
+    "details": "225 de maná · Aire",
+    "effect": "Reduce en 64 el daño a distancia recibido en un radio de 30 m durante 5 min."
+  },
+  "Grounding Totem": {
+    "id": 8177,
+    "icon": "spell_nature_groundingtotem",
+    "details": "6 % del maná base · Aire · Reutilización de 15 s",
+    "effect": "Redirige al tótem un hechizo dañino cada 10 s. No afecta a hechizos de área. Dura 45 s."
+  },
+  "Tremor Totem": {
+    "id": 8143,
+    "icon": "spell_nature_tremortotem",
+    "details": "60 de maná · Tierra",
+    "effect": "Elimina miedo, embelesamiento y sueño en un radio de 30 m durante 5 min."
+  },
+  "Aspect of the Pack": {
+    "id": 13159,
+    "icon": "ability_mount_whitetiger",
+    "details": "100 de maná",
+    "effect": "+30 % de velocidad de movimiento a los miembros del grupo en 30 m. Recibir daño causa aturdimiento durante 4 s."
+  },
+  "Vampiric Embrace": {
+    "id": 15286,
+    "icon": "spell_shadow_unsummonbuilding",
+    "details": "40 de maná · Alcance de 30 m · Reutilización de 30 s",
+    "effect": "Durante 30 s, un 10 % del daño de las Sombras que infliges al objetivo sana al grupo. Tu propia sanación se duplica."
+  },
+  "Dark Inspiration": {
+    "id": 1326159,
+    "icon": "spell_warlock_demonsoul",
+    "details": "Talento de Sombras",
+    "effect": "Explosión mental y Tortura mental canalizada por completo aumentan el espíritu del grupo un 15 % durante 10 s."
+  }
+}

@@ -25,7 +25,7 @@ export function specIcons(classId: number | undefined, specialization: string) {
   const aliases: Record<string, string> = {
     restauracion: "recuperacion", restoration: "recuperacion",
     feral: "combate feral", "feral combat": "combate feral",
-    elemental: "combate elemental",
+    elemental: "combate elemental", "magia sombria": "sombra",
   };
   return [...new Set(specialization.split("/").map(part => {
     const key = normalized(part);

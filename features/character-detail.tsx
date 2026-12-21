@@ -76,6 +76,7 @@ function CurrentCharacterDetail({
         : {
             overview: "a la hermandad",
             activity: "a la actividad de la hermandad",
+            raids: "al planificador de raids",
             composicion: "a la composición de la hermandad",
             collections: "a las colecciones de la hermandad",
             news: "al Heraldo",

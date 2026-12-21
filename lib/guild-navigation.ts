@@ -5,6 +5,7 @@ export const archiveGroups = [
       ["overview", "Miembros"],
       ["activity", "Actividad"],
       ["composicion", "Composición"],
+      ["raids", "Planificador de raids"],
       ["collections", "Colecciones"],
       ["awards", "Salón de la fama"],
       ["compare", "Cara a cara"],

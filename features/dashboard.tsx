@@ -24,6 +24,7 @@ import { RefreshCw } from "lucide-react";
 import { Empty } from "@/components/guild-ui";
 import { HomeMemberSearch, Roster } from "./roster";
 import { HistoryChart, Distribution } from "./charts";
+import { RaidPlanner } from "./raid-planner";
 import { Compare } from "./compare";
 import { LatestHeadlines, Newspaper } from "./newspaper";
 import { display, awards, ago } from "./analytics";
@@ -176,6 +177,7 @@ export function Dashboard({
           </>
         )}
         {section === "activity" && <MemberActivity members={m} now={now} />}
+        {section === "raids" && <RaidPlanner members={m} />}
         {section === "composicion" && <Distribution members={m} />}
         {section === "collections" && <GuildCollections members={data.members} />}
         {section === "race" && <LevelingRace members={m} />}
