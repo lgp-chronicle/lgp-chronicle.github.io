@@ -8,6 +8,12 @@ type WelcomePainting = {
 };
 
 export const welcomePaintings: Partial<Record<string, WelcomePainting>> = {
+  "bienvenida-2026-12-20-forever-eu-gnome-rezcomenos~forever-eu-paco-meparece": {
+    art: "bienvenida-gnomos",
+    title: "¡Sujeta el baúl!",
+    action: "llegan a La Ganga. Para llamar a la puerta hacen falta los dos y todo el equipaje.",
+    publishedAt: "2026-12-22T15:52:02Z",
+  },
   "bienvenida-2026-12-03-forever-eu-juanca-vil": {
     art: "bienvenida-juanca",
     title: "Un brujo en el umbral",

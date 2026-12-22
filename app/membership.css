@@ -72,6 +72,9 @@
 .arrival-art .welcome-painting[data-art="bienvenida-nightray"] img {
   object-position: 91% 46%;
 }
+.arrival-art .welcome-painting[data-art="bienvenida-gnomos"] img {
+  object-position: 61% 46%;
+}
 .arrival-caption:only-child { grid-column: 1 / -1; }
 .arrival-caption {
   min-width: 0;

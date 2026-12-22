@@ -12,10 +12,10 @@ export function useCharacterArt(
   mode: CharacterArtMode = "current",
 ) {
   const archived = models[member.id];
-  const { sources, avatar: avatarSource, cutout } = characterArtSources(member, mode);
+  const { sources, avatar: avatarSource, savedAvatar, cutout } = characterArtSources(member, mode);
   const [failed, setFailed] = useState<string[]>([]);
   const image = sources.find(src => !failed.includes(src));
-  const avatar = image && image === avatarSource;
+  const avatar = image && (image === avatarSource || image === savedAvatar);
   const frame = archived?.frame ?? { x: 50, top: 24, height: 57 };
   const style = {
     "--model-x": -frame.x + "%",

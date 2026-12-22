@@ -4,7 +4,7 @@ import { color, type Member } from "./types";
 import { CharacterArt } from "./character-art";
 import { ClassFrame, ClassRoom } from "./class-frame";
 import { isCurrentMember } from "./membership";
-import { armoryImageUrl } from "./character-art-sources";
+import { armoryImageUrl, storedPortrait } from "./character-art-sources";
 
 import { fullName } from "./member-name";
 export { fullName } from "./member-name";
@@ -46,10 +46,25 @@ export function FittedName({ name, given }: { name: string; given: string }) {
   );
 }
 
-export function Portrait({ member }: { member: Member }) {
-  const [failed, setFailed] = useState<string>();
+export function AvatarImage({ member, size }: { member: Member; size: number }) {
+  const [failed, setFailed] = useState<string[]>([]);
   if (!isCurrentMember(member)) return null;
-  const src = armoryImageUrl(member.data.avatar, member.data);
+  const src = [storedPortrait(member, "avatar"), armoryImageUrl(member.data.avatar, member.data)]
+    .find(url => url && !failed.includes(url));
+  return src ? (
+    <img
+      src={src}
+      alt=""
+      width={size}
+      height={size}
+      loading={size === 64 ? "lazy" : "eager"}
+      onError={() => setFailed(previous => [...previous, src])}
+    />
+  ) : null;
+}
+
+export function Portrait({ member }: { member: Member }) {
+  if (!isCurrentMember(member)) return null;
   return (
     <span
       className="portrait"
@@ -57,16 +72,7 @@ export function Portrait({ member }: { member: Member }) {
       style={{ "--class-tint": color(member) } as CSSProperties}
     >
       <span>{member.name.slice(0, 1)}</span>
-      {src && src !== failed && (
-        <img
-          src={src}
-          alt=""
-          width={64}
-          height={64}
-          loading="lazy"
-          onError={() => setFailed(src)}
-        />
-      )}
+      <AvatarImage member={member} size={64} />
     </span>
   );
 }

@@ -76,3 +76,47 @@ test("characters without an archived model can use their current avatar", () => 
 test("departed members never supply character art", () => {
   assert.deepEqual(characterArtSources(member({}, { inRoster: false }), "honor").sources, []);
 });
+
+test("the published portrait follows the armory date and only covers current members", async t => {
+  const {publishIllustrationPortraits} = await import("../scripts/illustration-portraits.ts");
+  const {mkdtemp, readdir, rm} = await import("node:fs/promises");
+  const folder = await mkdtemp("work/test-portrait-");
+  t.after(() => rm(folder, {recursive:true, force:true}));
+  const root = "https://render.worldofwarcraft.com/forever-eu/character/42/13/555";
+  const m = member({avatar:root+"-avatar.jpg",characterRender:root+"-main-raw.png",level:35});
+  const jpeg = Buffer.from("ffd8ff11","hex"), png=Buffer.from("89504e470d0a1a0a","hex");
+  let calls = 0;
+  const download = async (url, options) => {
+    calls++;
+    assert.equal(options.redirect,"error");
+    return new Response(url.endsWith(".jpg")?jpeg:png);
+  };
+  await publishIllustrationPortraits([m, {...m,id:"forever-eu-other",inRoster:false}, {...m,id:"../bad"}],folder,download);
+  assert.equal(calls,2);
+  assert.equal((await readdir(folder)).length,2);
+  assert.equal(m.illustration.version, Date.parse(m.data.sourceModified));
+  assert.match(m.illustration.model,/pu%C3%B1otormenta\.png\?v=/);
+  const art=characterArtSources(m);
+  assert.ok(art.sources.includes("./"+m.illustration.model));
+  assert.ok(art.sources.includes("./"+m.illustration.avatar));
+  m.data.sourceModified="2026-12-22T13:00:00Z";
+  assert.ok(characterArtSources(m).sources.every(url=>!url.includes("/referencias/")));
+  m.membership={pendingAbsence:true};
+  await publishIllustrationPortraits([m],folder,download);
+  assert.equal(calls,2);
+  assert.equal(m.illustration,undefined);
+  assert.deepEqual(await readdir(folder),[]);
+});
+
+test("bad media never replaces a good source or leaves an old render in a new export",async t=>{
+  const {publishIllustrationPortraits} = await import("../scripts/illustration-portraits.ts");
+  const {mkdtemp,readdir,rm} = await import("node:fs/promises");
+  const folder = await mkdtemp("work/test-unavailable-");
+  t.after(()=>rm(folder,{recursive:true,force:true}));
+  const m=member({level:35,characterRender:"https://render.worldofwarcraft.com/forever-eu/character/7/35-main-raw.png",avatar:"https://other.invalid/img.jpg"});
+  let requests=0;
+  await publishIllustrationPortraits([m],folder,async () => {requests++;return new Response("<html>error</html>")});
+  assert.equal(requests,1);
+  assert.equal(m.illustration,undefined);
+  assert.deepEqual(await readdir(folder),[]);
+});

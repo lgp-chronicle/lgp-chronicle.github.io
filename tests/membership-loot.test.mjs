@@ -227,3 +227,20 @@ test("ninja loot totals item bonuses once, shares ties, counts zero-score rivals
   assert.deepEqual(winner([mage, hybrid]).memberIds, [mage.id]);
   assert.equal(winner([mage, immune]), undefined);
 });
+
+test("the two December gnomes share a single illustrated arrival and join both Nightrays in Ironforge", () => {
+  const id = "bienvenida-2026-12-20-forever-eu-gnome-rezcomenos~forever-eu-paco-meparece";
+  const names=["Gnome Rezcomenos", "Paco Meparece", "Naisen Nightray", "Nerey Nightray"];
+  const party=names.map((name,position)=>{
+    const [given,surname]=name.split(" ");
+    return {...member(coverMemberId(name),{surname}),name:given,welcomes:position<2?[{id,day:"2026-12-20",size:2,position}]:[]};
+  });
+  const catalogue=coverCatalogue(party);
+  assert.deepEqual(catalogue[id].cast,names.slice(0,2));
+  assert.equal(catalogue[id].party.members.length,2);
+  assert.deepEqual(catalogue["seis-a-uno"].cast,names.slice(2));
+  assert.deepEqual(new Set(catalogue["bajo-forjaz"].cast),new Set(names));
+  party[1].inRoster=false;
+  const remaining=coverCatalogue(party);
+  assert.ok(!remaining[id]&&!remaining["bajo-forjaz"]&&remaining["seis-a-uno"]);
+});

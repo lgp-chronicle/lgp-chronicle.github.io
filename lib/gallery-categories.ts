@@ -12,6 +12,8 @@ export type GalleryCategory = typeof galleryCategories[number]['id'];
 // Editorial grouping; new welcomes are classified automatically. Other new scenes
 // default to fortress life until their theme is assigned here.
 const themes: Partial<Record<string, GalleryCategory>> = {
+  'seis-a-uno': 'aventuras',
+  'bajo-forjaz': 'aventuras',
   'cuenta-hasta-dos': 'aventuras',
   'acero-en-zulfarrak': 'aventuras',
   'guardia-de-cama': 'fortaleza',

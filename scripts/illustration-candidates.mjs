@@ -16,6 +16,7 @@ for (const scene of Object.values(coverCatalogue(data.members))) {
 }
 const candidates = data.members.filter(m => canIllustrateMember(m, now)).map(m => ({
   id: m.id, name: fullName(m), appearances: appearances.get(m.id) ?? 0,
+  illustration: m.illustration, equippedTabard: (m.data.equipment ?? []).some(item => item.slotType === "TABARD" || item.slot === "Tabardo"),
   lastSignal: new Date(Math.max(...armorySignals(m, now).keys())).toISOString(), armory: m.armory,
 })).sort((a, b) => a.appearances - b.appearances || a.name.localeCompare(b.name, "es"));
 console.log(JSON.stringify({ checkedAt: new Date(now).toISOString(), inactivityDays: spotlightWindowDays, candidates }, null, 2));

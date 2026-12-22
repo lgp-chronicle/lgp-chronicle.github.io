@@ -15,7 +15,7 @@ import { memberArmoryUrl } from "@/config/characters";
 import { archivePath, sectionFromPath } from "@/lib/guild-navigation";
 import { ExternalLink, Footprints } from "lucide-react";
 import { EquipmentPanel, TalentsPanel } from "./armory-panels";
-import { fullName } from "./member-portrait";
+import { AvatarImage, fullName } from "./member-portrait";
 import { CharacterRecords } from "./character-records";
 import { CharacterCollections } from "./character-collections";
 import { ClassFrame } from "./class-frame";
@@ -24,7 +24,6 @@ import { GuildIcon } from "@/components/guild-icon";
 import { finishTitle } from "./race-course";
 import { StrengthLine } from "./guild-strengths";
 import { isCurrentMember } from "./membership";
-import { armoryImageUrl } from "./character-art-sources";
 import { MemberAltBadge } from "./member-alt-badge";
 
 type CharacterDetailProps = {
@@ -115,7 +114,7 @@ function CurrentCharacterDetail({
       <header className="character-banner">
         <div className="avatar" style={{ color: color(m) }}>
           {p.avatar ? (
-            <img src={armoryImageUrl(p.avatar, p)} alt="" width={80} height={80} />
+            <AvatarImage member={m} size={80} />
           ) : (
             m.name[0]
           )}

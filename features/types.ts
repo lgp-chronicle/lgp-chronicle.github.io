@@ -120,6 +120,7 @@ export type Logs = {
 };
 export type Snapshot = { at: string; data: Profile };
 export type Member = {
+  illustration?: { version: number; avatar?: string; model?: string };
   inRoster?: boolean;
   rosterJoinedAt?: string;
   strength?: MemberStrength;

@@ -14,6 +14,27 @@ const november17Release = "2026-11-17T08:45:17Z";
 const november18Release = "2026-11-18T08:47:18Z";
 
 export const guildCovers = {
+  "seis-a-uno": {
+    title: "¿Cómo que ya tienes los seis?",
+    cast: ["Naisen Nightray", "Nerey Nightray"],
+    castPrefix: "En Costa Oscura, ",
+    castJoiner: " ya tiene los seis colmillos de acechalunas. ",
+    action: "lleva uno y está a punto de meter a Naisen en ",
+    quest: {
+      name: "la caja mecánica 323",
+      href: "https://www.wowhead.com/forever/es/quest=1002/la-caja-mec%C3%A1nica-323",
+    },
+    actionSuffix: ".",
+    date: "2026-12-22",
+    publishedAt: "2026-12-22T15:52:03Z",
+  },
+  "bajo-forjaz": {
+    title: "Cuatro contra Magmatus",
+    cast: ["Naisen Nightray", "Nerey Nightray", "Gnome Rezcomenos", "Paco Meparece"],
+    action: "se enfrentan a Magmatus bajo Forjaz. Nerey ya sabe dónde va a caer el siguiente golpe.",
+    date: "2026-12-22",
+    publishedAt: "2026-12-22T15:52:01Z",
+  },
   "cuenta-hasta-dos": {
     title: "¿Los dos tú solo?",
     cast: ["Juanca Vil", "Alexion Grandwell"],

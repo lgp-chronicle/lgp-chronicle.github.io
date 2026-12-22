@@ -24,6 +24,14 @@ export function armoryImageUrl(source: string | undefined, profile: Profile) {
   }
 }
 
+export function storedPortrait(member: Member, kind: "avatar" | "model") {
+  const copy = member.illustration;
+  return isCurrentMember(member) && copy?.[kind] &&
+    copy.version === Date.parse(member.data.sourceModified ?? "")
+    ? assetUrl("/" + copy[kind])
+    : undefined;
+}
+
 export function characterArtSources(
   member: Member,
   mode: CharacterArtMode = "current",
@@ -43,9 +51,11 @@ export function characterArtSources(
     ? local.replace("/personajes/", "/formacion/")
     : undefined;
   const live = armoryImageUrl(render, member.data);
+  const fallback = storedPortrait(member, "model");
   const avatar = armoryImageUrl(member.data.avatar, member.data);
+  const savedAvatar = storedPortrait(member, "avatar");
   const sources = isCurrentMember(member)
-    ? [cutout, local, live, avatar].filter((src): src is string => Boolean(src))
+    ? [cutout, local, live, fallback, savedAvatar, avatar].filter((src): src is string => Boolean(src))
     : [];
-  return { sources, avatar, cutout };
+  return { sources, avatar, savedAvatar, cutout };
 }

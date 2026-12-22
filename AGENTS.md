@@ -34,3 +34,7 @@ Alexion es un elfo de la noche, con pelo blanco y barba blanca corta, como en [s
 ## Loqe Delabahía
 
 El 16 de noviembre de 2026 el usuario confirmó que la armería de Loqe Delabahía (`forever-eu-loqe-delabahía`) ya muestra correctamente su personaje, y se comprobó su modelo de enano. Ya no está excluido por el antiguo modelo de tauren. Usa su armería actual para las próximas ilustraciones, con las mismas reglas de actividad y equipo que el resto de integrantes.
+
+## Referencias en la publicación
+
+Para ver el mismo equipo que en la web, abre el último paquete `github-pages` de la publicación de la hermandad. El censo `data/guild.json` y las imágenes de `guild/referencias/` se generan juntos. Puedes ejecutar `node scripts/illustration-candidates.mjs ruta/al/guild.json` con ese censo. En cada miembro, `illustration.model` e `illustration.avatar` apuntan a las copias del render y el retrato de Blizzard. Para abrirlas desde el paquete, quita la consulta `?v=…` y decodifica el nombre del archivo. Comprueba que `illustration.version` coincide con `Date.parse(data.sourceModified)`. Si falta una de las copias, consulta su URL original en `data.characterRender` o `data.avatar`. Las correcciones manuales siguen teniendo prioridad.

@@ -67,6 +67,11 @@
   height: auto;
   display: block;
 }
+/* Leave the stalking cat visible even when the crest overlays the painting. */
+.hall-cover[data-cover="seis-a-uno"] .guildhall-brand {
+  top: 31%;
+  width: calc(var(--canvas) * 0.125);
+}
 .hall-caption {
   display: grid;
   grid-template-columns: fit-content(26%) 1fr auto;

@@ -1,31 +1,82 @@
-import { mkdir, writeFile } from "node:fs/promises";
-import type { Member } from "../features/types";
-import { isCurrentMember } from "../features/membership";
+import { mkdir, writeFile, rm, readdir } from "node:fs/promises";
+import type { Member } from "../features/types.ts";
+import { hasArmory, isCurrentMember } from "../features/membership.ts";
 
-const cast = new Set([
-  "forever-eu-naisen-nightray", "forever-eu-nerey-nightray",
-  "forever-eu-gnome-rezcomenos", "forever-eu-paco-meparece",
-]);
+const sourcePattern =
+  /^https:\/\/render\.worldofwarcraft\.com\/forever-eu\/character\/(?:\d+\/){1,2}\d+-(?:avatar\.jpg|main(?:-sd)?-raw\.png)$/;
+const maxBytes = 5_000_000;
+const prefix = "guild/referencias";
 
-// Publish the same public character images used by the roster as references
-// for the new paintings. Skip missing renders without disrupting the census.
-export async function publishIllustrationPortraits(members: Member[]) {
-  const folder = "public/guild/referencias";
-  await mkdir(folder, {recursive: true});
-  for (const member of members) {
-    if (!cast.has(member.id) || !isCurrentMember(member)) continue;
-    const {avatar, characterRender} = member.data;
-    await Promise.all([avatar, characterRender].map(async (src, i) => {
-      if (!src || !/^https:\/\/render\.worldofwarcraft\.com\/forever-eu\/character\/(?:\d+\/){1,2}\d+-(?:avatar\.jpg|main-raw\.png)$/.test(src)) return;
-      try {
-        const response = await fetch(src, {redirect:"error", signal:AbortSignal.timeout(9000)});
-        if (!response.ok) throw Error("HTTP " + response.status);
-        const bytes = Buffer.from(await response.arrayBuffer());
-        if (bytes.length > 5000000 || (i ? bytes.readUInt32BE() !== 0x89504e47 : bytes.readUInt16BE() !== 0xffd8)) throw Error("Formato de imagen incorrecto");
-        await writeFile(folder + "/" + member.id + (i ? ".png" : ".jpg"), bytes);
-      } catch (error) {
-        console.warn("Retrato no disponible", member.id, i, String(error));
-      }
-    }));
+// These are public renders, already linked from the armory. A miss must never
+// block publishing the roster or claim the previous outfit matches this one.
+export async function publishIllustrationPortraits(
+  members: Member[],
+  folder = "public/" + prefix,
+  download = fetch,
+) {
+  await mkdir(folder, { recursive: true });
+  // Clear just our generated files, including characters who have since left.
+  for (const file of await readdir(folder)) {
+    if (/^forever-eu-[\p{L}\p{M}0-9-]+\.(?:jpg|png)$/u.test(file))
+      await rm(folder + "/" + file);
   }
+  const queue: (() => Promise<void>)[] = [];
+  const deadline = AbortSignal.timeout(60_000);
+  for (const member of members) {
+    delete member.illustration;
+    if (
+      !isCurrentMember(member) ||
+      !hasArmory(member) ||
+      !/^forever-eu-[\p{L}\p{M}0-9-]+$/u.test(member.id)
+    )
+      continue;
+    const { sourceModified, avatar, characterRender } = member.data;
+    const version = Date.parse(sourceModified ?? "");
+    if (!Number.isFinite(version)) continue;
+    for (const kind of ["avatar", "model"] as const) {
+      const isModel = kind === "model";
+      const src = isModel ? characterRender : avatar;
+      const extension = isModel ? ".png" : ".jpg";
+      if (!src || !sourcePattern.test(src) || !src.endsWith(extension))
+        continue;
+      queue.push(async () => {
+        const file = member.id + extension;
+        try {
+          const response = await download(src, {
+            redirect: "error",
+            signal: AbortSignal.any([deadline, AbortSignal.timeout(9_000)]),
+          });
+          if (!response.ok) throw Error("HTTP " + response.status);
+          if (Number(response.headers.get("content-length")) > maxBytes)
+            throw Error("Imagen demasiado grande");
+          const bytes = Buffer.from(await response.arrayBuffer());
+          const magic = isModel ? "89504e470d0a1a0a" : "ffd8ff";
+          if (
+            bytes.length > maxBytes ||
+            bytes.subarray(0, magic.length / 2).toString("hex") !== magic
+          )
+            throw Error("Formato de imagen incorrecto");
+          await writeFile(folder + "/" + file, bytes);
+          const refs = (member.illustration ??= { version });
+          refs[kind] =
+            prefix + "/" + encodeURIComponent(file) + "?v=" + version;
+        } catch (error) {
+          console.warn(
+            "Referencia de armería no disponible",
+            member.id,
+            kind,
+            String(error),
+          );
+        }
+      });
+    }
+  }
+  async function worker() {
+    while (queue.length && !deadline.aborted) await queue.shift()?.();
+  }
+  await Promise.all(Array.from({ length: 5 }, worker));
+  const images = members.filter(
+    (m) => m.illustration?.model && m.illustration?.avatar,
+  );
+  console.log("Referencias de armería completas:", images.length);
 }
