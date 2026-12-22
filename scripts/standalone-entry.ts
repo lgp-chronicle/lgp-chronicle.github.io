@@ -1,3 +1,4 @@
+import { publishIllustrationPortraits } from "./illustration-portraits";
 import {mkdirSync,writeFileSync,renameSync} from 'node:fs';
 import {sqlite} from '../db/client';
 import {sync} from '../services/sync';
@@ -19,6 +20,7 @@ mkdirSync('public/data/editions',{recursive:true});
 const save=(file:string,value:unknown)=>{writeFileSync(file+'.tmp',JSON.stringify(value));renameSync(file+'.tmp',file)};
 const data=await readGuild();if(!data.available)throw Error('Stored guild data unavailable');
 attachMembership(sqlite,data.members);
+if(mode==='export')await publishIllustrationPortraits(data.members);
 data.spotlight=guildSpotlight(sqlite,data.members,data.generatedAt);
 data.chronicles=archiveChronicles(sqlite,data.members);
 data.trophyRoom=recordTrophies(sqlite,data.members);
